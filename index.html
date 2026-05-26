@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Elite Academy - Hệ Sinh Thái Giáo Dục Tiếng Anh Toàn Diện</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Lexend:wght@400;700&display=swap');
+        
+        :root {
+            --primary: #1e40af;
+            --secondary: #0ea5e9;
+            --accent: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, h4, h5 {
+            font-family: 'Lexend', sans-serif;
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #1e40af, #0ea5e9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .course-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #ai-mason-chat {
+            display: none;
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            width: 380px;
+            max-width: calc(100vw - 48px);
+            height: 550px;
+            background: white;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border-radius: 24px;
+            z-index: 999;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #f1f5f9;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .chat-bubble {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .ai-msg { background: #f1f5f9; color: #1e293b; align-self: flex-start; border-bottom-left-radius: 4px; }
+        .user-msg { background: #1e40af; color: white; align-self: flex-end; border-bottom-right-radius: 4px; margin-left: auto; }
+        
+        /* Language Toggle Switch */
+        .lang-btn {
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 999px;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        .lang-btn.active {
+            background: #1e40af;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white">
+                        <i class="fas fa-graduation-cap text-xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold tracking-tight text-blue-900">E-ELITE</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8 font-medium">
+                    <a href="#about" data-lang-vi="Hệ thống" data-lang-en="Ecosystem" class="hover:text-blue-600 transition">Trang chủ </a>
+                    <a href="login.html" data-lang-vi="Khóa học" data-lang-en="Courses" class="hover:text-blue-600 transition">Đăng nhập/Đăng kí</a>
+                    <a href="diendan.html" data-lang-vi="Thành tích" data-lang-en="Success" class="hover:text-blue-600 transition">Diễn đàn</a>
+                    <a href="masonchat.html" data-lang-vi="Tin tức" data-lang-en="News" class="hover:text-blue-600 transition">Mason AI</a>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <!-- Language Switcher -->
+                    <div class="bg-slate-100 p-1 rounded-full flex gap-1">
+                        <button onclick="setLanguage('vi')" id="lang-vi" class="lang-btn active">VN</button>
+                        <button onclick="setLanguage('en')" id="lang-en" class="lang-btn">EN</button>
+                    </div>
+                    <button onclick="openRegisterModal('Tư vấn tổng quát')" data-lang-vi="Tư vấn miễn phí" data-lang-en="Free Consultation" class="bg-blue-600 text-white px-6 py-2.5 rounded-full font-semibold hover:bg-blue-700 transition shadow-lg shadow-blue-200">
+                        Tư vấn miễn phí
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-40 pb-20 px-4 bg-white">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+            <div class="text-left">
+                <span data-lang-vi="Công nghệ AI Mason đồng hành 24/7" data-lang-en="AI Mason Tech - 24/7 Companion" class="inline-block py-1 px-4 rounded-full bg-blue-50 text-blue-600 font-semibold text-sm mb-6 border border-blue-100 uppercase tracking-widest">
+                    Công nghệ AI Mason đồng hành 24/7
+                </span>
+                <h1 class="text-4xl md:text-6xl font-bold mb-8 leading-tight">
+                    <span data-lang-vi="Kiến tạo" data-lang-en="Creating">Kiến tạo</span> <span class="gradient-text" data-lang-vi="nền tảng tri thức" data-lang-en="Knowledge Foundation">nền tảng tri thức</span> <br> <span data-lang-vi="và bản sắc ngôn ngữ toàn cầu" data-lang-en="and Global Identity">và bản sắc ngôn ngữ toàn cầu</span>
+                </h1>
+                <p class="text-xl text-slate-600 mb-10 leading-relaxed" data-lang-vi="Khám phá phương pháp học tập tương tác thế hệ mới. Đặt lịch cùng AI Mason để nhận lộ trình cá nhân hóa ngay hôm nay." data-lang-en="Discover next-gen interactive learning. Book a session with AI Mason to receive your personalized roadmap today.">
+                    Khám phá phương pháp học tập tương tác thế hệ mới. Đặt lịch cùng AI Mason để nhận lộ trình cá nhân hóa ngay hôm nay.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="#courses" class="bg-slate-900 text-white px-8 py-4 rounded-xl font-bold hover:bg-slate-800 transition shadow-xl text-center" data-lang-vi="Khám phá khóa học" data-lang-en="Explore Courses">
+                        Khám phá khóa học
+                    </a>
+                    <button onclick="toggleAIChat()" class="bg-white text-slate-900 border border-slate-200 px-8 py-4 rounded-xl font-bold hover:bg-slate-50 transition flex items-center justify-center gap-2">
+                        <i class="fas fa-robot text-blue-600"></i> <span data-lang-vi="Gặp AI Mason" data-lang-en="Meet AI Mason">Gặp AI Mason</span>
+                    </button>
+                </div>
+            </div>
+            <div class="relative">
+                <div class="absolute inset-0 bg-blue-600 opacity-10 rounded-full blur-3xl"></div>
+                <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=1470&auto=format&fit=crop" alt="Students" class="relative z-10 w-full h-[500px] object-cover rounded-3xl shadow-2xl">
+            </div>
+        </div>
+    </header>
+
+    <!-- Stats & Achievements -->
+    <section id="achievements" class="py-20 bg-blue-900 text-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div class="p-6 bg-white/5 rounded-2xl border border-white/10">
+                    <div class="text-4xl font-bold mb-2 text-blue-400">100+</div>
+                    <div class="text-sm uppercase tracking-widest opacity-70" data-lang-vi="Giảng viên bản ngữ" data-lang-en="Native Teachers">Giảng viên bản ngữ</div>
+                    <p class="mt-2 text-xs opacity-50" data-lang-vi="100% đạt chứng chỉ TESOL/CELTA" data-lang-en="100% TESOL/CELTA Certified">100% đạt chứng chỉ TESOL/CELTA</p>
+                </div>
+                <div class="p-6 bg-white/5 rounded-2xl border border-white/10">
+                    <div class="text-4xl font-bold mb-2 text-blue-400">15k+</div>
+                    <div class="text-sm uppercase tracking-widest opacity-70" data-lang-vi="Học viên 7.0+" data-lang-en="Students 7.0+">Học viên 7.0+</div>
+                    <p class="mt-2 text-xs opacity-50" data-lang-vi="95% học viên đạt mục tiêu cam kết" data-lang-en="95% Success Rate">95% học viên đạt mục tiêu cam kết</p>
+                </div>
+                <div class="p-6 bg-white/5 rounded-2xl border border-white/10">
+                    <div class="text-4xl font-bold mb-2 text-blue-400">50+</div>
+                    <div class="text-sm uppercase tracking-widest opacity-70" data-lang-vi="Dự án Giáo dục" data-lang-en="EdTech Projects">Dự án Giáo dục</div>
+                    <p class="mt-2 text-xs opacity-50" data-lang-vi="Đối tác chiến lược tại 10 quốc gia" data-lang-en="Strategic Global Partners">Đối tác chiến lược tại 10 quốc gia</p>
+                </div>
+                <div class="p-6 bg-white/5 rounded-2xl border border-white/10">
+                    <div class="text-4xl font-bold mb-2 text-blue-400">#1</div>
+                    <div class="text-sm uppercase tracking-widest opacity-70" data-lang-vi="Giải thưởng AI 2023" data-lang-en="AI Award 2023">Giải thưởng AI 2023</div>
+                    <p class="mt-2 text-xs opacity-50" data-lang-vi="Hệ thống học tập thông minh nhất" data-lang-en="Smartest Learning System">Hệ thống học tập thông minh nhất</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Courses Section -->
+    <section id="courses" class="py-24 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4" data-lang-vi="Chương trình đào tạo tinh hoa" data-lang-en="Elite Training Programs">Chương trình đào tạo tinh hoa</h2>
+                <div class="w-24 h-1 bg-blue-600 mx-auto"></div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Course 1 -->
+                <div class="course-card bg-white rounded-3xl overflow-hidden border border-slate-100 transition duration-300 flex flex-col">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=600" class="w-full h-48 object-cover">
+                        <span class="absolute top-4 right-4 bg-orange-500 text-white text-[10px] font-bold px-2 py-1 rounded" data-lang-vi="BÁN CHẠY" data-lang-en="BEST SELLER">BÁN CHẠY</span>
+                    </div>
+                    <div class="p-8 flex-1 flex flex-col">
+                        <h3 class="text-2xl font-bold mb-3">IELTS Mastery 8.0+</h3>
+                        <p class="text-slate-600 mb-6 text-sm flex-1" data-lang-vi="Luyện tập Speaking 1-1 với AI Mason và nhận feedback tức thì theo tiêu chí chấm thi IELTS." data-lang-en="Practice 1-1 Speaking with AI Mason and get instant feedback based on IELTS criteria.">Luyện tập Speaking 1-1 với AI Mason và nhận feedback tức thì theo tiêu chí chấm thi IELTS.</p>
+                        <div class="pt-6 border-t border-slate-100 flex items-center justify-between">
+                            <div>
+                                <span class="text-slate-400 line-through text-xs">8.500.000đ</span>
+                                <p class="text-xl font-bold text-blue-600">5.900.000đ</p>
+                            </div>
+                            <button onclick="openRegisterModal('IELTS Mastery 8.0+')" class="bg-blue-600 text-white px-5 py-2 rounded-xl text-sm font-bold hover:bg-blue-700 transition" data-lang-vi="Đăng ký" data-lang-en="Enroll">Đăng ký</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course 2 -->
+                <div class="course-card bg-slate-900 rounded-3xl overflow-hidden text-white transition duration-300 transform md:-translate-y-4 shadow-2xl flex flex-col">
+                    <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?q=80&w=600" class="w-full h-48 object-cover opacity-80">
+                    <div class="p-8 flex-1 flex flex-col">
+                        <h3 class="text-2xl font-bold mb-3">English for Leaders</h3>
+                        <p class="text-slate-400 mb-6 text-sm flex-1" data-lang-vi="Tối ưu hóa kỹ năng đàm phán và thuyết trình quốc tế dành cho nhà quản lý bận rộn." data-lang-en="Optimize international negotiation and presentation skills for busy managers.">Tối ưu hóa kỹ năng đàm phán và thuyết trình quốc tế dành cho nhà quản lý bận rộn.</p>
+                        <div class="pt-6 border-t border-slate-800 flex items-center justify-between">
+                            <div>
+                                <span class="text-slate-500 line-through text-xs">12.000.000đ</span>
+                                <p class="text-xl font-bold text-orange-400">7.800.000đ</p>
+                            </div>
+                            <button onclick="openRegisterModal('English for Leaders')" class="bg-white text-slate-900 px-5 py-2 rounded-xl text-sm font-bold hover:bg-slate-100 transition" data-lang-vi="Đăng ký" data-lang-en="Enroll">Đăng ký</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course 3 -->
+                <div class="course-card bg-white rounded-3xl overflow-hidden border border-slate-100 transition duration-300 flex flex-col">
+                    <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?q=80&w=600" class="w-full h-48 object-cover">
+                    <div class="p-8 flex-1 flex flex-col">
+                        <h3 class="text-2xl font-bold mb-3">Young Explorers</h3>
+                        <p class="text-slate-600 mb-6 text-sm flex-1" data-lang-vi="Học tiếng Anh qua dự án thực tế giúp trẻ phát triển tư duy sáng tạo và tự tin giao tiếp." data-lang-en="Learn English through real projects helping kids develop creative thinking and communication.">Học tiếng Anh qua dự án thực tế giúp trẻ phát triển tư duy sáng tạo và tự tin giao tiếp.</p>
+                        <div class="pt-6 border-t border-slate-100 flex items-center justify-between">
+                            <div>
+                                <span class="text-slate-400 line-through text-xs">6.500.000đ</span>
+                                <p class="text-xl font-bold text-blue-600">4.500.000đ</p>
+                            </div>
+                            <button onclick="openRegisterModal('Young Explorers')" class="bg-blue-600 text-white px-5 py-2 rounded-xl text-sm font-bold hover:bg-blue-700 transition" data-lang-vi="Đăng ký" data-lang-en="Enroll">Đăng ký</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-16" data-lang-vi="Học viên nói gì về chúng tôi?" data-lang-en="What our students say?">Học viên nói gì về chúng tôi?</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="p-8 bg-slate-50 rounded-3xl border border-slate-100">
+                    <div class="text-blue-600 mb-4 flex gap-1"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p class="text-slate-600 italic mb-6 leading-relaxed" data-lang-vi="&quot;AI Mason thực sự là một cuộc cách mạng. Tôi có thể luyện nói bất cứ lúc nào mà không thấy ngại, Mason chỉ ra từng lỗi phát âm nhỏ nhất.&quot;" data-lang-en="&quot;AI Mason is truly a revolution. I can practice speaking anytime without feeling shy; Mason points out even the smallest pronunciation errors.&quot;">"AI Mason thực sự là một cuộc cách mạng. Tôi có thể luyện nói bất cứ lúc nào mà không thấy ngại, Mason chỉ ra từng lỗi phát âm nhỏ nhất."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-blue-100"></div>
+                        <div>
+                            <h4 class="font-bold">Hải Lâm </h4>
+                            <p class="text-xs text-slate-400">IELTS 8.5</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-8 bg-slate-50 rounded-3xl border border-slate-100">
+                    <div class="text-blue-600 mb-4 flex gap-1"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p class="text-slate-600 italic mb-6 leading-relaxed" data-lang-vi="&quot;Khóa học Leadership giúp tôi tự tin hơn rất nhiều khi thuyết trình với đối tác nước ngoài. Lộ trình cá nhân hóa rất sát với nhu cầu của tôi.&quot;" data-lang-en="&quot;The Leadership course gave me so much confidence when presenting to foreign partners. The personalized roadmap is very close to my needs.&quot;">"Khóa học Leadership giúp tôi tự tin hơn rất nhiều khi thuyết trình với đối tác nước ngoài. Lộ trình cá nhân hóa rất sát với nhu cầu của tôi."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-blue-100"></div>
+                        <div>
+                            <h4 class="font-bold">Quốc Khánh</h4>
+                            <p class="text-xs text-slate-400">Project Manager</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-8 bg-slate-50 rounded-3xl border border-slate-100">
+                    <div class="text-blue-600 mb-4 flex gap-1"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p class="text-slate-600 italic mb-6 leading-relaxed" data-lang-vi="&quot;Bé nhà mình thích học ở đây lắm, giáo viên rất năng lượng và phương pháp học qua dự án giúp bé phát triển tư duy toàn diện.&quot;" data-lang-en="&quot;My child loves studying here. The teachers are energetic and the project-based learning method helps children develop holistically.&quot;">"Bé nhà mình thích học ở đây lắm, giáo viên rất năng lượng và phương pháp học qua dự án giúp bé phát triển tư duy toàn diện."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-blue-100"></div>
+                        <div>
+                            <h4 class="font-bold">Chị Thu Thủy</h4>
+                            <p class="text-xs text-slate-400">Phụ huynh</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- News & Blog Section -->
+    <section id="blog" class="py-24 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-4xl font-bold mb-12 text-center" data-lang-vi="Góc chia sẻ & Tin tức" data-lang-en="Insights & News">Góc chia sẻ & Tin tức</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Article 1 -->
+                <div class="bg-white rounded-3xl overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all">
+                    <div class="h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?q=80&w=600" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-blue-600 text-xs font-bold uppercase tracking-widest">Education Tech</span>
+                        <h3 class="text-xl font-bold mt-2 mb-3 group-hover:text-blue-600" data-lang-vi="Cách AI đang thay đổi việc học ngôn ngữ mãi mãi" data-lang-en="How AI is Changing Language Learning Forever">Cách AI đang thay đổi việc học ngôn ngữ mãi mãi</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed" data-lang-vi="Tìm hiểu về công nghệ nhận diện giọng nói và cá nhân hóa lộ trình của AI Mason..." data-lang-en="Explore voice recognition technology and personalized roadmaps by AI Mason...">Tìm hiểu về công nghệ nhận diện giọng nói và cá nhân hóa lộ trình của AI Mason...</p>
+                    </div>
+                </div>
+                <!-- Article 2 -->
+                <div class="bg-white rounded-3xl overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all">
+                    <div class="h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1543269865-cbf427effbad?q=80&w=600" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-blue-600 text-xs font-bold uppercase tracking-widest">IELTS Strategy</span>
+                        <h3 class="text-xl font-bold mt-2 mb-3 group-hover:text-blue-600" data-lang-vi="Bí quyết đạt Speaking 8.0 cho người bận rộn" data-lang-en="Tips to reach Speaking 8.0 for busy people">Bí quyết đạt Speaking 8.0 cho người bận rộn</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed" data-lang-vi="Tận dụng 15 phút mỗi ngày cùng trợ lý ảo để bứt phá band điểm nhanh chóng..." data-lang-en="Utilize 15 minutes a day with your virtual assistant to break through score bands fast...">Tận dụng 15 phút mỗi ngày cùng trợ lý ảo để bứt phá band điểm nhanh chóng...</p>
+                    </div>
+                </div>
+                <!-- Article 3 -->
+                <div class="bg-white rounded-3xl overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-all">
+                    <div class="h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=600" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-blue-600 text-xs font-bold uppercase tracking-widest">Student Life</span>
+                        <h3 class="text-xl font-bold mt-2 mb-3 group-hover:text-blue-600" data-lang-vi="Học bổng E-Elite 2024 đã chính thức mở đơn" data-lang-en="E-Elite Scholarship 2024 officially opens for applications">Học bổng E-Elite 2024 đã chính thức mở đơn</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed" data-lang-vi="Cơ hội nhận hỗ trợ học phí 100% cho các tài năng trẻ có thành tích xuất sắc..." data-lang-en="Chance to receive 100% tuition support for young talents with excellent achievements...">Cơ hội nhận hỗ trợ học phí 100% cho các tài năng trẻ có thành tích xuất sắc...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-white pt-20 pb-10">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-12 mb-16">
+                <div class="col-span-2">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white">
+                            <i class="fas fa-graduation-cap text-xl"></i>
+                        </div>
+                        <span class="text-2xl font-bold tracking-tight uppercase">E-Elite Academy</span>
+                    </div>
+                    <p class="text-slate-400 max-w-sm mb-6" data-lang-vi="Hệ sinh thái giáo dục tiếng Anh tiên phong ứng dụng Trí tuệ nhân tạo Mason để tối ưu hóa việc học của người Việt." data-lang-en="A pioneering English education ecosystem applying Mason AI to optimize learning for Vietnamese people.">
+                        Hệ sinh thái giáo dục tiếng Anh tiên phong ứng dụng Trí tuệ nhân tạo Mason để tối ưu hóa việc học của người Việt.
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h5 class="text-lg font-bold mb-6" data-lang-vi="Thông tin" data-lang-en="Information">Thông tin</h5>
+                    <ul class="space-y-4 text-slate-400">
+                        <li><button onclick="openContentModal('about')" class="hover:text-white transition" data-lang-vi="Về chúng tôi" data-lang-en="About Us">Về chúng tôi</button></li>
+                        <li><button onclick="openContentModal('tuyendung')" class="hover:text-white transition" data-lang-vi="Tuyển dụng" data-lang-en="Careers">Tuyển dụng</button></li>
+                        <li><button onclick="openContentModal('tintuc')" class="hover:text-white transition" data-lang-vi="Tin tức" data-lang-en="News">Tin tức</button></li>
+                        <li><button onclick="openContentModal('chinhsach')" class="hover:text-white transition" data-lang-vi="Chính sách & Quy định" data-lang-en="Policy">Chính sách & Quy định</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="text-lg font-bold mb-6" data-lang-vi="Liên hệ" data-lang-en="Contact">Liên hệ</h5>
+                    <ul class="space-y-4 text-slate-400 text-sm">
+                        <li class="flex gap-3"><i class="fas fa-map-marker-alt text-blue-500 mt-1"></i> <span data-lang-vi="Quận Đống Đa, Hà Nội, Việt Nam" data-lang-en="Dong Da District, Hanoi, Vietnam">Quận Đống Đa, Hà Nội, Việt Nam</span></li>
+                        <li class="flex gap-3"><i class="fas fa-phone-alt text-blue-500 mt-1"></i> 1900 6789</li>
+                        <li class="flex gap-3 truncate"><i class="fas fa-envelope text-blue-500 mt-1"></i> ldl.orvtechglobal@gmail.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 pt-8 text-center text-slate-500 text-sm">
+                <p>&copy; 2024 E-Elite Academy. Một dự án của ORVTECH GLOBAL | Founded byLe Dieu Linh.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- AI Mason Floating Chat -->
+    <div id="ai-mason-chat" class="flex flex-col">
+        <div class="bg-blue-600 p-5 text-white flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div>
+                    <p class="font-bold leading-tight">AI Mason</p>
+                    <p class="text-[10px] text-blue-100 uppercase tracking-widest" data-lang-vi="Đang trực tuyến" data-lang-en="Online Now">Đang trực tuyến</p>
+                </div>
+            </div>
+            <button onclick="toggleAIChat()" class="hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50">
+            <div class="chat-bubble ai-msg shadow-sm" data-lang-vi="Xin chào! Tôi là Mason, trợ lý ảo của E-Elite. Tôi có thể giúp bạn chọn khóa học hoặc đặt lịch tư vấn Online ngay bây giờ!" data-lang-en="Hello! I'm Mason, E-Elite's virtual assistant. I can help you choose a course or book an online consultation right now!">
+                Xin chào! Tôi là <b>Mason</b>, trợ lý ảo của E-Elite. Tôi có thể giúp bạn chọn khóa học hoặc <b>đặt lịch tư vấn Online</b> ngay bây giờ!
+            </div>
+        </div>
+        <div id="booking-form-chat" class="hidden p-4 bg-white border-t border-slate-100">
+            <p class="text-xs font-bold text-slate-500 mb-2" data-lang-vi="ĐẶT LỊCH TƯ VẤN ONLINE" data-lang-en="BOOK ONLINE CONSULTATION">ĐẶT LỊCH TƯ VẤN ONLINE</p>
+            <input type="text" id="book-name" placeholder="Tên của bạn" class="w-full text-sm border-slate-200 rounded-lg mb-2 focus:ring-blue-500">
+            <input type="datetime-local" id="book-time" class="w-full text-sm border-slate-200 rounded-lg mb-2 focus:ring-blue-500">
+            <button onclick="handleBooking()" class="w-full bg-blue-600 text-white text-sm py-2 rounded-lg font-bold" data-lang-vi="Xác nhận đặt lịch" data-lang-en="Confirm Booking">Xác nhận đặt lịch</button>
+        </div>
+        <div class="p-4 bg-white border-t flex gap-2">
+            <input type="text" id="chat-input" placeholder="..." class="flex-1 bg-slate-100 border-none rounded-xl px-4 py-2 outline-none text-sm focus:ring-2 focus:ring-blue-100">
+            <button onclick="processChat()" class="bg-blue-600 text-white w-10 h-10 rounded-xl flex items-center justify-center hover:bg-blue-700 transition">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="registerModal" class="modal-overlay">
+        <div class="bg-white w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl relative">
+            <button onclick="closeModals()" class="absolute top-6 right-6 text-slate-400 hover:text-slate-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            <div class="p-10">
+                <h3 class="text-3xl font-bold mb-2 text-blue-900" data-lang-vi="Đăng ký thành viên" data-lang-en="Registration">Đăng ký thành viên</h3>
+                <p id="modal-course-name" class="text-blue-600 font-semibold mb-8">Course: ...</p>
+                <form onsubmit="submitRegistration(event)" class="space-y-4">
+                    <input type="text" placeholder="Họ và tên" required class="px-5 py-4 rounded-xl border border-slate-200 w-full outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="tel" placeholder="Số điện thoại" required class="px-5 py-4 rounded-xl border border-slate-200 w-full outline-none focus:ring-2 focus:ring-blue-500">
+                    <select class="w-full px-5 py-4 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500">
+                        <option data-lang-vi="Học tại Trung tâm" data-lang-en="Offline Class">Học tại Trung tâm</option>
+                        <option data-lang-vi="Học Online qua Zoom" data-lang-en="Online Class (Zoom)">Học Online qua Zoom</option>
+                    </select>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-5 rounded-2xl font-bold text-lg hover:bg-blue-700 transition shadow-xl" data-lang-vi="Gửi yêu cầu" data-lang-en="Submit Request">Gửi yêu cầu</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="contentModal" class="modal-overlay">
+        <div class="bg-white w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl relative">
+            <button onclick="closeModals()" class="absolute top-6 right-6 text-slate-400 hover:text-slate-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            <div class="p-10">
+                <div id="modal-content-area"></div>
+                <div class="mt-8 pt-8 border-t border-slate-100 flex justify-end">
+                    <button onclick="closeModals()" class="bg-slate-100 text-slate-600 px-6 py-2 rounded-xl font-bold" data-lang-vi="Đóng" data-lang-en="Close">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Multi-language Logic
+        let currentLang = 'vi';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`lang-${lang}`).classList.add('active');
+
+            document.querySelectorAll('[data-lang-' + lang + ']').forEach(el => {
+                el.innerHTML = el.getAttribute('data-lang-' + lang);
+            });
+
+            // Update placeholder
+            const input = document.getElementById('chat-input');
+            input.placeholder = lang === 'vi' ? 'Hỏi Mason điều gì đó...' : 'Ask Mason something...';
+        }
+
+        // Modal Management
+        function openRegisterModal(courseName) {
+            document.getElementById('modal-course-name').innerText = (currentLang === 'vi' ? "Khóa học: " : "Course: ") + courseName;
+            document.getElementById('registerModal').style.display = 'flex';
+        }
+
+        function openContentModal(type) {
+            const contentArea = document.getElementById('modal-content-area');
+            const data = {
+                about: {
+                    vi: { title: "Về E-Elite Academy", body: "Hệ thống giáo dục hàng đầu với 100% giáo viên bản ngữ đạt chứng chỉ CELTA/TESOL." },
+                    en: { title: "About E-Elite", body: "Leading education system with 100% native teachers certified by CELTA/TESOL." }
+                },
+                tintuc: {
+                    vi: { title: "Tin tức mới nhất", body: "Mason v2.0 đã cập nhật tính năng phân tích giọng nói AI vượt trội." },
+                    en: { title: "Latest News", body: "Mason v2.0 updated with superior AI voice analysis features." }
+                }
+            };
+            const item = data[type] ? data[type][currentLang] : { title: "Elite", body: "..." };
+            contentArea.innerHTML = `<h3 class="text-3xl font-bold mb-6 text-blue-900">${item.title}</h3><p class="text-slate-600 text-lg">${item.body}</p>`;
+            document.getElementById('contentModal').style.display = 'flex';
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+        }
+
+       // Hàm xử lý gửi form đồng bộ trực tiếp với Google Sheets của bro
+        async function handleConsultationSubmit(e) {
+            e.preventDefault();
+            
+            // Lấy chính xác dữ liệu từ các ô nhập trong form của bro
+            const name = document.getElementById('consult-name').value.trim();
+            const phone = document.getElementById('consult-phone').value.trim();
+            const course = document.getElementById('consult-course').value;
+
+            // Link Web App chuẩn của bro đã được dán sẵn vào đây
+            const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbyG0V9Fhw-EH17iZUVv4vfxzmPRLfooigNgPM9eIRb40Y1ZLMLOOdtcpR4VvMrp_rGRlg/exec"; 
+
+            try {
+                // Bắn dữ liệu ẩn danh xuyên suốt lên Google Sheets
+                await fetch(GOOGLE_SHEET_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', 
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, phone, course })
+                });
+
+                // Giữ nguyên thông báo alert và hàm đóng modal gốc của bro
+                const msg = currentLang === 'vi' ? "Thành công! Chúng tôi sẽ gọi lại sớm." : "Success! We will call you soon.";
+                alert(msg);
+                closeModals();
+                
+                // Reset lại các ô nhập về trống sau khi gửi thành công
+                e.target.reset();
+
+            } catch (error) {
+                console.error("Lỗi kết nối:", error);
+                alert(currentLang === 'vi' ? "Có lỗi xảy ra, vui lòng thử lại sau." : "An error occurred, please try again later.");
+            }
+        }
+
+        document.querySelector('#consult-modal form').addEventListener('submit', handleConsultationSubmit);
+
+        // Chat Logic
+        function toggleAIChat() {
+            const chat = document.getElementById('ai-mason-chat');
+            chat.style.display = (chat.style.display === 'flex' ? 'none' : 'flex');
+        }
+
+        function processChat() {
+            const input = document.getElementById('chat-input');
+            const val = input.value.trim();
+            if(!val) return;
+            appendMsg(val, 'user');
+            input.value = "";
+            setTimeout(() => {
+                const reply = currentLang === 'vi' ? "Tôi đã nhận thông tin. Bạn muốn tư vấn khóa học nào ạ?" : "Got it. Which course are you interested in?";
+                appendMsg(reply, 'ai');
+            }, 800);
+        }
+
+        function appendMsg(txt, type) {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = `chat-bubble ${type === 'ai' ? 'ai-msg shadow-sm' : 'user-msg'}`;
+            div.textContent = txt;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        window.onclick = (e) => { if(e.target.classList.contains('modal-overlay')) closeModals(); }
+    </script>
+    <script>
+        // Tự động ghi đè và cấu hình lại hàm gửi form của bro
+        async function submitRegistration(e) {
+            e.preventDefault();
+            
+            // Lấy chính xác dữ liệu từ các ô nhập trong form modal của bro
+            const inputs = e.target.querySelectorAll('input');
+            const select = e.target.querySelector('select');
+            
+            const name = inputs[0] ? inputs[0].value.trim() : '';
+            const phone = inputs[1] ? inputs[1].value.trim() : '';
+            const course = select ? select.value : '';
+
+            // Link Web App chuẩn của bro đã được nhúng sẵn
+            const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbyG0V9Fhw-EH17iZUVv4vfxzmPRLfooigNgPM9eIRb40Y1ZLMLOOdtcpR4VvMrp_rGRlg/exec"; 
+
+            try {
+                // Bắn dữ liệu ẩn sang Google Sheets
+                await fetch(GOOGLE_SHEET_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', 
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, phone, course })
+                });
+
+                // Giữ nguyên thông báo và hàm đóng modal gốc của bro
+                const msg = currentLang === 'vi' ? "Thành công! Chúng tôi sẽ gọi lại sớm." : "Success! We will call you soon.";
+                alert(msg);
+                closeModals();
+                
+                // Reset form về trống sau khi gửi thành công
+                e.target.reset();
+
+            } catch (error) {
+                console.error("Lỗi kết nối:", error);
+                alert(currentLang === 'vi' ? "Có lỗi xảy ra, vui lòng thử lại sau." : "An error occurred, please try again later.");
+            }
+        }
+
+        // Ép form trong modal của bro phải chạy theo hàm mới này
+        window.addEventListener('DOMContentLoaded', () => {
+            const myForm = document.querySelector('#registerModal form');
+            if (myForm) {
+                myForm.removeAttribute('onsubmit'); 
+                myForm.addEventListener('submit', submitRegistration);
+            }
+        });
+    </script>
+</body>
+</html>

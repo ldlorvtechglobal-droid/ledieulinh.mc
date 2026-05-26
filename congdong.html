@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cộng Đồng Học Viên - E-Elite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: { primary: '#4F46E5' }
+                }
+            }
+        }
+    </script>
+    <style>
+        .post-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .post-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.15);
+        }
+        .comment-thread {
+            max-height: 420px;
+            overflow-y: auto;
+        }
+        .message {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <!-- Header -->
+    <header class="bg-white shadow sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <i class="fa-solid fa-graduation-cap text-3xl text-primary"></i>
+                <span class="text-2xl font-bold text-primary">E-Elite</span>
+            </div>
+            <h1 class="text-2xl font-semibold text-gray-800">Cộng Đồng Học Viên</h1>
+            <a href="index.html" class="flex items-center gap-2 px-5 py-2.5 text-primary hover:bg-indigo-50 rounded-2xl transition">
+                <i class="fa-solid fa-house"></i>
+                <span>Trang Chủ</span>
+            </a>
+        </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-6 py-8">
+        <!-- Search Bar -->
+        <div class="relative mb-8">
+            <div class="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <input type="text" id="search-input" 
+                   onkeyup="searchPosts()" 
+                   placeholder="Tìm kiếm bài viết, chủ đề, từ khóa..." 
+                   class="w-full bg-white border border-gray-200 pl-12 pr-12 py-4 rounded-3xl focus:outline-none focus:ring-2 focus:ring-primary text-[15.5px]">
+            
+            <button onclick="clearSearch()" id="clear-btn" 
+                    class="hidden absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Create Post -->
+        <div class="bg-white rounded-3xl shadow p-6 mb-8">
+            <div class="flex gap-4">
+                <img src="https://placehold.co/52x52/4F46E5/FFFFFF?text=HL" class="w-12 h-12 rounded-2xl">
+                <textarea id="post-text" rows="3" 
+                          class="flex-1 bg-gray-50 border border-gray-200 rounded-3xl p-5 focus:outline-none focus:ring-2 focus:ring-primary resize-none text-[15.5px]"
+                          placeholder="Hôm nay mình học gì? Có câu hỏi nào không các bạn?"></textarea>
+            </div>
+            <div class="flex justify-end mt-4">
+                <button onclick="postNew()" 
+                        class="bg-primary text-white px-8 py-3 rounded-3xl font-semibold hover:bg-indigo-700 transition flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Đăng bài
+                </button>
+            </div>
+        </div>
+
+        <!-- Feed -->
+        <div id="community-feed" class="space-y-8"></div>
+    </div>
+        <!-- Private Chat Modal -->
+    <div id="chat-modal" class="hidden fixed inset-0 bg-black/70 z-[100] flex items-center justify-center">
+        <div class="bg-white w-full max-w-lg mx-4 rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[85vh] max-h-[620px]">
+            <!-- Chat Header -->
+            <div class="p-4 border-b flex items-center justify-between bg-gray-50">
+                <div class="flex items-center gap-3">
+                    <img id="chat-avatar" src="https://picsum.photos/id/64/48" class="w-10 h-10 rounded-2xl">
+                    <div>
+                        <p id="chat-name" class="font-semibold text-lg"></p>
+                        <p class="text-xs text-green-600 flex items-center gap-1">
+                            <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span> Đang online
+                        </p>
+                    </div>
+                </div>
+                <button onclick="closeChat()" class="text-3xl text-gray-400 hover:text-gray-600 leading-none">×</button>
+            </div>
+
+            <!-- Messages -->
+            <div id="chat-messages" class="chat-window flex-1 p-5 space-y-4 overflow-y-auto bg-gray-50"></div>
+
+            <!-- Input -->
+            <div class="p-4 border-t bg-white">
+                <div class="flex gap-3">
+                    <input id="chat-input" type="text" 
+                           class="flex-1 border border-gray-200 rounded-3xl px-6 py-3.5 focus:outline-none focus:ring-2 focus:ring-primary text-[15px]"
+                           placeholder="Nhập tin nhắn..." onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button onclick="sendMessage()" 
+                            class="bg-primary text-white w-12 h-12 rounded-3xl flex items-center justify-center hover:bg-indigo-700 transition">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DỮ LIỆU PHONG PHÚ ====================
+        let posts = [];
+        let currentChatUser = null;
+        let conversations = {};
+
+        function loadData() {
+            const savedPosts = localStorage.getItem('eelite_student_posts');
+            if (savedPosts) {
+                posts = JSON.parse(savedPosts);
+            } else {
+                posts = [
+                    {
+                        id: 1,
+                        author: "Linh Chi • Lớp 7A",
+                        avatar: "https://picsum.photos/id/64/48",
+                        time: "15 phút trước",
+                        content: "Mọi người ơi, có ai có tips luyện Speaking mà không bị run và quên từ không? Mình sắp thi mà căng thẳng lắm 😭",
+                        likes: 42,
+                        comments: [
+                            { author: "Minh Quân", content: "Thử shadow speaking với Peppa Pig trước đi, rất hiệu quả!", time: "12p" },
+                            { author: "Bảo Ngọc", content: "Mình cũng đang luyện, kết bạn học chung không?", time: "8p" }
+                        ],
+                        topic: "speaking"
+                    },
+                    {
+                        id: 2,
+                        author: "Quốc Bảo • Lớp 8",
+                        avatar: "https://picsum.photos/id/201/48",
+                        time: "2 giờ trước",
+                        content: "Unit 6 có từ nào khó nhớ quá trời. Mọi người có mẹo học từ vựng Unit 6 không ạ?",
+                        likes: 31,
+                        comments: [],
+                        topic: "vocabulary"
+                    },
+                    {
+                        id: 3,
+                        author: "Hương Giang • Lớp 6",
+                        avatar: "https://picsum.photos/id/180/48",
+                        time: "4 giờ trước",
+                        content: "Present Perfect Continuous với Present Perfect khác nhau chỗ nào vậy các bạn? Ai giải thích dễ hiểu giúp mình với?",
+                        likes: 28,
+                        comments: [
+                            { author: "Thầy Minh", content: "Present Perfect Continuous nhấn mạnh hành động đang tiếp diễn.", time: "3h" }
+                        ],
+                        topic: "grammar"
+                    },
+                    {
+                        id: 4,
+                        author: "Thầy Minh",
+                        avatar: "https://picsum.photos/id/201/48",
+                        time: "Hôm qua",
+                        content: "Gợi ý playlist luyện Listening cho học sinh lớp 6-8: BBC Learning English, EnglishClass101, Super Simple Songs.",
+                        likes: 85,
+                        comments: [],
+                        topic: "listening"
+                    },
+                    {
+                        id: 5,
+                        author: "Khánh Linh",
+                        avatar: "https://picsum.photos/id/64/48",
+                        time: "6 giờ trước",
+                        content: "Mai có ai thi thử Cambridge Starters không? Mình đang lo phần Reading 😟",
+                        likes: 22,
+                        comments: [],
+                        topic: "exam"
+                    }
+                ];
+                saveData();
+            }
+
+            const savedChats = localStorage.getItem('eelite_student_chats');
+            if (savedChats) conversations = JSON.parse(savedChats);
+        }
+
+        function saveData() {
+            localStorage.setItem('eelite_student_posts', JSON.stringify(posts));
+            localStorage.setItem('eelite_student_chats', JSON.stringify(conversations));
+        }
+
+        // Render Feed
+        function renderFeed(filteredPosts) {
+            const feed = document.getElementById('community-feed');
+            feed.innerHTML = '';
+
+            filteredPosts.forEach(post => {
+                let commentsHTML = post.comments.map(c => `
+                    <div class="flex gap-3 mt-3">
+                        <div class="w-7 h-7 bg-gray-200 rounded-full flex-shrink-0"></div>
+                        <div class="flex-1">
+                            <p class="text-xs font-medium">${c.author}</p>
+                            <p class="text-sm">${c.content}</p>
+                        </div>
+                    </div>
+                `).join('');
+
+                const html = `
+                <div class="post-card bg-white rounded-3xl shadow p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <img src="${post.avatar}" class="w-11 h-11 rounded-2xl">
+                            <div>
+                                <p class="font-semibold">${post.author}</p>
+                                <p class="text-xs text-gray-500">${post.time}</p>
+                            </div>
+                        </div>
+                        <button onclick="openPrivateChat('${post.author}')" 
+                                class="text-primary hover:bg-indigo-50 px-4 py-2 rounded-2xl transition text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            Nhắn tin
+                        </button>
+                    </div>
+                    <p class="text-[15.5px] leading-relaxed mb-6">${post.content}</p>
+                    
+                    <div class="flex justify-between text-gray-500 border-t pt-4">
+                        <button onclick="likePost(this, ${post.id})" class="flex items-center gap-2 hover:text-red-500">
+                            <i class="fa-solid fa-heart"></i>
+                            <span class="like-count">${post.likes}</span>
+                        </button>
+                        <button onclick="toggleCommentBox(this)" class="flex items-center gap-2 hover:text-primary">
+                            <i class="fa-regular fa-message"></i>
+                            ${post.comments.length} bình luận
+                        </button>
+                    </div>
+
+                    <div class="comment-box hidden mt-5">
+                        ${commentsHTML}
+                        <div class="mt-4 flex gap-3">
+                            <input type="text" placeholder="Viết bình luận..." 
+                                   class="flex-1 border border-gray-200 rounded-3xl px-5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                   onkeypress="if(event.key === 'Enter') addComment(this, ${post.id})">
+                        </div>
+                    </div>
+                </div>`;
+                feed.innerHTML += html;
+            });
+        }
+
+        // Like, Comment, Post functions (same as before)
+        function likePost(btn, id) {
+            const post = posts.find(p => p.id === id);
+            if (post) {
+                post.likes++;
+                btn.querySelector('.like-count').textContent = post.likes;
+                saveData();
+            }
+        }
+
+        function toggleCommentBox(btn) {
+            const box = btn.closest('.post-card').querySelector('.comment-box');
+            box.classList.toggle('hidden');
+        }
+
+        function addComment(input, postId) {
+            if (!input.value.trim()) return;
+            const post = posts.find(p => p.id === postId);
+            if (post) {
+                post.comments.push({
+                    author: "Bạn",
+                    content: input.value,
+                    time: "Vừa xong"
+                });
+                saveData();
+                renderFeed(posts);
+            }
+            input.value = '';
+        }
+
+        function postNew() {
+            const text = document.getElementById('post-text').value.trim();
+            if (!text) return;
+
+            posts.unshift({
+                id: Date.now(),
+                author: "Bạn (Học viên)",
+                avatar: "https://placehold.co/48x48/4F46E5/FFFFFF?text=HL",
+                time: "Vừa xong",
+                content: text,
+                likes: 0,
+                comments: [],
+                topic: "general"
+            });
+
+            saveData();
+            renderFeed(posts);
+            document.getElementById('post-text').value = '';
+        }
+
+        // Search
+        function searchPosts() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const clearBtn = document.getElementById('clear-btn');
+
+            if (query) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+
+            if (!query) {
+                renderFeed(posts);
+                return;
+            }
+
+            const filtered = posts.filter(p => 
+                p.content.toLowerCase().includes(query) || 
+                p.author.toLowerCase().includes(query)
+            );
+            renderFeed(filtered);
+        }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-btn').classList.add('hidden');
+            renderFeed(posts);
+        }
+
+        // Chat Functions
+        function openPrivateChat(username) {
+            currentChatUser = username;
+            document.getElementById('chat-name').textContent = username;
+            document.getElementById('chat-modal').classList.remove('hidden');
+            loadChatMessages();
+        }
+
+        function closeChat() {
+            document.getElementById('chat-modal').classList.add('hidden');
+        }
+
+        function loadChatMessages() {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = '';
+            
+            if (!conversations[currentChatUser]) conversations[currentChatUser] = [];
+            
+            conversations[currentChatUser].forEach(msg => {
+                const isMe = msg.sender === "Bạn";
+                container.innerHTML += `
+                    <div class="message flex ${isMe ? 'justify-end' : 'justify-start'}">
+                        <div class="${isMe ? 'bg-primary text-white' : 'bg-white border'} px-4 py-3 rounded-3xl max-w-[75%]">
+                            ${msg.text}
+                            <p class="text-[10px] mt-1 opacity-70 text-right">${msg.time}</p>
+                        </div>
+                    </div>`;
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            if (!input.value.trim() || !currentChatUser) return;
+
+            if (!conversations[currentChatUser]) conversations[currentChatUser] = [];
+            
+            conversations[currentChatUser].push({
+                sender: "Bạn",
+                text: input.value,
+                time: new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'})
+            });
+
+            saveData();
+            loadChatMessages();
+            input.value = '';
+        }
+
+        // Khởi chạy
+        window.onload = () => {
+            loadData();
+            renderFeed(posts);
+            
+            // Giả lập tin nhắn realtime
+            setInterval(() => {
+                if (Math.random() > 0.6 && currentChatUser) {
+                    if (!conversations[currentChatUser]) conversations[currentChatUser] = [];
+                    conversations[currentChatUser].push({
+                        sender: currentChatUser,
+                        text: "Bạn đang học bài gì vậy?",
+                        time: new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'})
+                    });
+                    if (!document.getElementById('chat-modal').classList.contains('hidden')) {
+                        loadChatMessages();
+                    }
+                }
+            }, 7000);
+        };
+    </script>
+</body>
+</html>

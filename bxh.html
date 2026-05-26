@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏆 Đấu Trường Vinh Danh Toàn Năng - E-Elite Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+                    colors: { primary: '#10B981', accent: '#F59E0B' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .rank-card { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+        .rank-card:hover { transform: translateY(-4px); }
+        .podium-1 { animation: float-slow 4s ease-in-out infinite; }
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .tab-btn.active {
+            background-color: #10B981;
+            color: white;
+            box-shadow: 0 4px 12px rgb(16 185 129 / 0.25);
+        }
+        /* Tối ưu hóa thanh cuộn mượt mà */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen selection:bg-emerald-500 selection:text-white">
+
+    <audio id="global-click" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-84.wav" preload="auto"></audio>
+    <audio id="hover-sound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-84.wav" preload="auto"></audio>
+    <audio id="success-sound" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-84.wav" preload="auto"></audio>
+
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-100 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl animate-pulse">🚀</span>
+                <span class="text-2xl font-extrabold text-emerald-600 tracking-tight">E-Elite Arena</span>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <button onclick="openRewardShop()" onmouseenter="playHover()"
+                        class="interactive-element flex items-center gap-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/60 px-4 py-2 rounded-2xl transition font-semibold text-emerald-700 text-sm shadow-sm">
+                    <i class="fa-solid fa-gift text-base text-emerald-500 animate-bounce"></i>
+                    <span class="hidden sm:inline">Kho Đổi Quà</span>
+                    <span id="xp-display" class="font-mono bg-emerald-600 text-white px-2.5 py-0.5 rounded-xl text-xs font-bold">3,450 XP</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 py-10">
+        
+        <div class="text-center mb-10">
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center justify-center gap-2">
+                🏆 BẢNG VÀNG DANH DỰ E-ELITE
+            </h2>
+            <p class="text-sm text-slate-500 mt-2">Dữ liệu tự động đồng bộ • Click bất kỳ đâu để trải nghiệm âm thanh</p>
+            
+            <div class="max-w-xs mx-auto mt-4 bg-slate-200 h-2 rounded-full overflow-hidden shadow-inner">
+                <div class="bg-gradient-to-r from-emerald-400 to-emerald-600 h-full w-[72%] rounded-full animate-pulse"></div>
+            </div>
+            <p class="text-[11px] text-slate-400 font-bold mt-1.5 uppercase tracking-wider">Mùa giải tuần này đã hoàn thành 72%</p>
+        </div>
+
+        <div id="podium-container" class="flex flex-col sm:flex-row justify-center items-end gap-6 md:gap-8 mb-12 pt-4">
+            </div>
+
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-4 mb-6">
+            <div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Hạng mục thi đua</p>
+                <div class="flex bg-slate-200/70 p-1 rounded-2xl w-fit">
+                    <button onclick="switchTab(0)" id="tab-0" onmouseenter="playHover()" class="tab-btn interactive-element active px-4 py-2 text-xs md:text-sm font-bold rounded-xl transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-crown"></i> ĐẠI CAO THỦ (TỔNG)
+                    </button>
+                    <button onclick="switchTab(1)" id="tab-1" onmouseenter="playHover()" class="tab-btn interactive-element text-slate-600 px-4 py-2 text-xs md:text-sm font-bold rounded-xl transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt"></i> CHĂM CHỈ (TUẦN)
+                    </button>
+                    <button onclick="switchTab(2)" id="tab-2" onmouseenter="playHover()" class="tab-btn interactive-element text-slate-600 px-4 py-2 text-xs md:text-sm font-bold rounded-xl transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-crosshairs"></i> ĐẤU TRƯỜNG (THÁNG)
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-end gap-2 self-start md:self-end">
+                <button onclick="openSearchModal()" onmouseenter="playHover()" class="interactive-element flex items-center gap-2 bg-white border border-slate-200 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition shadow-sm">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400"></i> TRA CỨU CÁ NHÂN
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-2 space-y-3">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Danh sách chi tiết hạng mục</p>
+                <div id="leaderboard" class="space-y-2 max-h-[75vh] overflow-y-auto pr-2">
+                    </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-gradient-to-br from-violet-50 to-indigo-50 border border-violet-100 rounded-2xl p-5 shadow-sm">
+                    <h3 class="font-extrabold text-sm text-violet-800 flex items-center gap-2 mb-3">
+                        <i class="fa-solid fa-arrow-trend-up"></i> NGÔI SAO TIẾN BỘ VƯỢT BẬC
+                    </h3>
+                    <p class="text-xs text-violet-600/80 mb-4">Bứt phá thứ hạng xuất sắc nhất tuần qua</p>
+                    
+                    <div class="space-y-3">
+                        <div onmouseenter="playHover()" class="interactive-element flex items-center gap-3 bg-white/80 p-2.5 rounded-xl border border-violet-200/50 hover:bg-white transition-colors cursor-default">
+                            <img src="https://picsum.photos/id/103/60" class="w-8 h-8 rounded-lg object-cover">
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-bold text-xs text-slate-800 truncate">Hoàng Đăng Khôi</h4>
+                                <p class="text-[10px] text-slate-400 font-medium">Lớp 4A</p>
+                            </div>
+                            <span class="bg-violet-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg shadow-sm">↑ 24 Bậc</span>
+                        </div>
+                        <div onmouseenter="playHover()" class="interactive-element flex items-center gap-3 bg-white/80 p-2.5 rounded-xl border border-violet-200/50 hover:bg-white transition-colors cursor-default">
+                            <img src="https://picsum.photos/id/102/60" class="w-8 h-8 rounded-lg object-cover">
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-bold text-xs text-slate-800 truncate">Chu Thị Minh Anh</h4>
+                                <p class="text-[10px] text-slate-400 font-medium">Lớp 5C</p>
+                            </div>
+                            <span class="bg-violet-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg shadow-sm">↑ 18 Bậc</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-100 rounded-2xl p-5 shadow-sm">
+                    <h3 class="font-extrabold text-sm text-amber-800 flex items-center gap-2 mb-3">
+                        <i class="fa-solid fa-calendar-check"></i> BIỆT ĐỘI CHUYÊN CẦN (STREAK)
+                    </h3>
+                    <p class="text-xs text-amber-600/80 mb-4">Giữ chuỗi liên tục đăng nhập học tập</p>
+                    
+                    <div class="space-y-3">
+                        <div onmouseenter="playHover()" class="interactive-element flex items-center gap-3 bg-white/80 p-2.5 rounded-xl border border-amber-200/50 hover:bg-white transition-colors cursor-default">
+                            <img src="https://picsum.photos/id/22/60" class="w-8 h-8 rounded-lg object-cover">
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-bold text-xs text-slate-800 truncate">Phan Văn Thành</h4>
+                                <p class="text-[10px] text-slate-400 font-medium">Lớp 3B</p>
+                            </div>
+                            <span class="text-amber-600 font-extrabold text-xs flex items-center gap-0.5">
+                                <i class="fa-solid fa-fire text-orange-500 animate-pulse"></i> 45 Ngày
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="reward-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <div>
+                    <h2 class="text-base font-bold text-slate-800">🛍️ Cửa Hàng Đổi Quà Học Viên</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Sử dụng điểm tích lũy XP của bạn để nhận đặc quyền</p>
+                </div>
+                <button onclick="closeRewardShop()" onmouseenter="playHover()" class="interactive-element text-slate-400 hover:text-slate-600 text-2xl font-light">&times;</button>
+            </div>
+            <div id="reward-list" class="p-6 grid grid-cols-2 sm:grid-cols-3 gap-4 max-h-[65vh] overflow-y-auto">
+                </div>
+        </div>
+    </div>
+
+    <div id="personal-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h2 class="text-sm font-bold text-slate-800">🔍 Tra cứu thành tích cá nhân</h2>
+                <button onclick="closeSearchModal()" onmouseenter="playHover()" class="interactive-element text-slate-400 hover:text-slate-600 text-2xl font-light">&times;</button>
+            </div>
+            <div class="p-6">
+                <div class="flex gap-2">
+                    <input type="text" id="search-name" placeholder="Nhập họ tên học viên..." 
+                           class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+                    <button onclick="searchPersonal()" onmouseenter="playHover()" 
+                            class="interactive-element bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-xl font-bold text-xs transition shrink-0 shadow-sm">
+                        TÌM KIẾM
+                    </button>
+                </div>
+                <div id="personal-result" class="hidden mt-4 pt-4 border-t border-slate-100">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="confetti" class="fixed inset-0 pointer-events-none z-[200]"></canvas>
+
+    <script>
+        // HỆ THỐNG QUẢN LÝ DỮ LIỆU LOCALSTORAGE (Lưu trạng thái khi reload)
+        let xp = parseInt(localStorage.getItem('e_elite_xp')) || 3450;
+        let selectedTab = 0;
+
+        // Dữ liệu 15 học sinh đa dạng
+        const allTabsData = {
+            0: [
+                { rank: 1, name: "Lê Diệu Linh", class: "Lớp 5A", score: "4,890 XP", badge: "🏆 Đại Cao Thủ", subText: "Tổng tích lũy cao nhất", avatar: "https://picsum.photos/id/201/120" },
+                { rank: 2, name: "Nguyễn Minh Quân", class: "Lớp 5B", score: "4,450 XP", badge: "🥈 Đại Sứ Ngôn Ngữ", subText: "Hoàn thành 120 khóa học", avatar: "https://picsum.photos/id/64/120" },
+                { rank: 3, name: "Trần Bảo Ngọc", class: "Lớp 5C", score: "4,120 XP", badge: "🥉 Bậc Thầy Từ Vựng", subText: "Thuộc 2,500 từ vựng", avatar: "https://picsum.photos/id/180/120" },
+                { rank: 4, name: "Phạm Khánh Linh", class: "Lớp 5A", score: "3,980 XP", subText: "Hoàn thành nhiệm vụ xuất sắc", avatar: "https://picsum.photos/id/237/80" },
+                { rank: 5, name: "Vũ Hải Anh", class: "Lớp 5B", score: "3,870 XP", subText: "Chuỗi bài tập hàng ngày hoàn hảo", avatar: "https://picsum.photos/id/119/80" },
+                { rank: 6, name: "Hoàng Đức Thắng", class: "Lớp 4B", score: "3,620 XP", subText: "Tích lũy từ vựng qua trò chơi", avatar: "https://picsum.photos/id/122/80" },
+                { rank: 7, name: "Bùi Minh Triết", class: "Lớp 3A", score: "3,410 XP", subText: "Hoàn thành bài viết luận xuất sắc", avatar: "https://picsum.photos/id/133/80" },
+                { rank: 8, name: "Đỗ Thùy Dương", class: "Lớp 5A", score: "3,290 XP", subText: "Đạt điểm tối đa ngữ pháp", avatar: "https://picsum.photos/id/144/80" },
+                { rank: 9, name: "Đặng Tuấn Kiệt", class: "Lớp 4A", score: "3,150 XP", subText: "Tương tác tốt trong lớp trực tuyến", avatar: "https://picsum.photos/id/155/80" },
+                { rank: 10, name: "Ngô Gia Bảo", class: "Lớp 3C", score: "3,020 XP", subText: "Giải đố nhóm nhanh nhất", avatar: "https://picsum.photos/id/166/80" },
+                { rank: 11, name: "Dương Cẩm Tú", class: "Lớp 5B", score: "2,980 XP", subText: "Điểm chuyên cần học kỳ tuyệt đối", avatar: "https://picsum.photos/id/177/80" },
+                { rank: 12, name: "Lý Hoàng Long", class: "Lớp 4C", score: "2,850 XP", subText: "Học tập liên tục 50 ngày liền", avatar: "https://picsum.photos/id/188/80" },
+                { rank: 13, name: "Vũ Phương Thảo", class: "Lớp 3B", score: "2,740 XP", subText: "Video phát âm chuẩn trí tuệ nhân tạo", avatar: "https://picsum.photos/id/199/80" },
+                { rank: 14, name: "Phan Đình Phùng", class: "Lớp 5C", score: "2,610 XP", subText: "Kỹ năng nói tự tin, trôi chảy", avatar: "https://picsum.photos/id/211/80" },
+                { rank: 15, name: "Trịnh Kim Ngân", class: "Lớp 4A", score: "2,530 XP", subText: "Hoàn thành kiểm tra tuần tốc độ", avatar: "https://picsum.photos/id/222/80" }
+            ],
+            1: [
+                { rank: 1, name: "Phạm Khánh Linh", class: "Lớp 5A", score: "420 Phút", badge: "⚡ Mộc Sách Tuần", subText: "Thời gian tự học trên hệ thống", avatar: "https://picsum.photos/id/237/120" },
+                { rank: 2, name: "Nguyễn Minh Quân", class: "Lớp 5B", score: "385 Phút", badge: "🏃 Siêu Tốc Độ", subText: "Thời gian tự học trên hệ thống", avatar: "https://picsum.photos/id/64/120" },
+                { rank: 3, name: "Vũ Hải Anh", class: "Lớp 5B", score: "310 Phút", badge: "🎯 Bền Bỉ Học Tập", subText: "Thời gian tự học trên hệ thống", avatar: "https://picsum.photos/id/119/120" },
+                { rank: 4, name: "Lê Diệu Linh", class: "Lớp 5A", score: "290 Phút", subText: "Rèn luyện nghe chuyên sâu", avatar: "https://picsum.photos/id/201/80" },
+                { rank: 5, name: "Đặng Tuấn Kiệt", class: "Lớp 4A", score: "275 Phút", subText: "Học từ vựng qua thẻ ghi nhớ", avatar: "https://picsum.photos/id/155/80" },
+                { rank: 6, name: "Trần Bảo Ngọc", class: "Lớp 5C", score: "240 Phút", subText: "Đọc hiểu văn bản nâng cao", avatar: "https://picsum.photos/id/180/80" },
+                { rank: 7, name: "Ngô Gia Bảo", class: "Lớp 3C", score: "225 Phút", subText: "Hoàn thiện bài tập cấu trúc", avatar: "https://picsum.photos/id/166/80" },
+                { rank: 8, name: "Hoàng Đức Thắng", class: "Lớp 4B", score: "210 Phút", subText: "Tham gia thử thách từ vựng", avatar: "https://picsum.photos/id/122/80" },
+                { rank: 9, name: "Lý Hoàng Long", class: "Lớp 4C", score: "195 Phút", subText: "Xem tư liệu bài giảng mở rộng", avatar: "https://picsum.photos/id/188/80" },
+                { rank: 10, name: "Bùi Minh Triết", class: "Lớp 3A", score: "180 Phút", subText: "Luyện phát âm cùng công nghệ AI", avatar: "https://picsum.photos/id/133/80" },
+                { rank: 11, name: "Đỗ Thùy Dương", class: "Lớp 5A", score: "165 Phút", subText: "Làm bài kiểm tra đánh giá năng lực", avatar: "https://picsum.photos/id/144/80" },
+                { rank: 12, name: "Dương Cẩm Tú", class: "Lớp 5B", score: "150 Phút", subText: "Ghi chép từ vựng thông minh", avatar: "https://picsum.photos/id/177/80" },
+                { rank: 13, name: "Vũ Phương Thảo", class: "Lớp 3B", score: "145 Phút", subText: "Nghe hiểu truyện audio câu chuyện", avatar: "https://picsum.photos/id/199/80" },
+                { rank: 14, name: "Phan Đình Phùng", class: "Lớp 5C", score: "130 Phút", subText: "Thực hành giao tiếp đàm thoại", avatar: "https://picsum.photos/id/211/80" },
+                { rank: 15, name: "Trịnh Kim Ngân", class: "Lớp 4A", score: "120 Phút", subText: "Trắc nghiệm ngữ pháp nhanh", avatar: "https://picsum.photos/id/222/80" }
+            ],
+            2: [
+                { rank: 1, name: "Lê Diệu Linh", class: "Lớp 5A", score: "94% Thắng", badge: "👑 Chiến Thần Đấu Trường", subText: "Thắng liên tiếp 47/50 trận", avatar: "https://picsum.photos/id/201/120" },
+                { rank: 2, name: "Trần Bảo Ngọc", class: "Lớp 5C", score: "88% Thắng", badge: "🏹 Thợ Săn Chuỗi", subText: "Thắng liên tiếp 44/50 trận", avatar: "https://picsum.photos/id/180/120" },
+                { rank: 3, name: "Nguyễn Minh Quân", class: "Lớp 5B", score: "82% Thắng", badge: "🛡️ Nhà Thách Thức", subText: "Thắng liên tiếp 41/50 trận", avatar: "https://picsum.photos/id/64/120" },
+                { rank: 4, name: "Phạm Khánh Linh", class: "Lớp 5A", score: "78% Thắng", subText: "Vượt qua thử thách trực tiếp", avatar: "https://picsum.photos/id/237/80" },
+                { rank: 5, name: "Hoàng Đức Thắng", class: "Lớp 4B", score: "76% Thắng", subText: "Thi đấu giao hữu ấn tượng", avatar: "https://picsum.photos/id/122/80" },
+                { rank: 6, name: "Bùi Minh Triết", class: "Lớp 3A", score: "74% Thắng", subText: "Phong độ đấu trường ổn định", avatar: "https://picsum.photos/id/133/80" },
+                { rank: 7, name: "Vũ Hải Anh", class: "Lớp 5B", score: "72% Thắng", subText: "Chiến thuật tư duy chính xác", avatar: "https://picsum.photos/id/119/80" },
+                { rank: 8, name: "Đỗ Thùy Dương", class: "Lớp 5A", score: "70% Thắng", subText: "Tốc độ xử lý câu hỏi vượt trội", avatar: "https://picsum.photos/id/144/80" },
+                { rank: 9, name: "Đặng Tuấn Kiệt", class: "Lớp 4A", score: "68% Thắng", subText: "Hiệu suất đối kháng xuất sắc", avatar: "https://picsum.photos/id/155/80" },
+                { rank: 10, name: "Ngô Gia Bảo", class: "Lớp 3C", score: "66% Thắng", subText: "Phản xạ câu hỏi cực tốt", avatar: "https://picsum.photos/id/166/80" },
+                { rank: 11, name: "Dương Cẩm Tú", class: "Lớp 5B", score: "64% Thắng", subText: "Điểm bứt phá cuối chặng", avatar: "https://picsum.photos/id/177/80" },
+                { rank: 12, name: "Lý Hoàng Long", class: "Lớp 4C", score: "62% Thắng", subText: "Sự tập trung cao độ khi thi đấu", avatar: "https://picsum.photos/id/188/80" },
+                { rank: 13, name: "Vũ Phương Thảo", class: "Lớp 3B", score: "60% Thắng", subText: "Tận dụng tối đa quyền trợ giúp", avatar: "https://picsum.photos/id/199/80" },
+                { rank: 14, name: "Phan Đình Phùng", class: "Lớp 5C", score: "58% Thắng", subText: "Vượt chướng ngại vật thành công", avatar: "https://picsum.photos/id/211/80" },
+                { rank: 15, name: "Trịnh Kim Ngân", class: "Lớp 4A", score: "56% Thắng", subText: "Kiên trì trong từng vòng thi đấu", avatar: "https://picsum.photos/id/222/80" }
+            ]
+        };
+
+        const rewards = [
+            { id: 1, name: "Gấu Bông Mascot E-Elite Cực Lớn", cost: 3000, icon: "🧸", type: "Hiện vật" },
+            { id: 2, name: "Bình Nước Giữ Nhiệt Cao Cấp", cost: 1800, icon: "🥤", type: "Hiện vật" },
+            { id: 3, name: "Vé Miễn Làm Bài Tập 1 Ngày", cost: 1200, icon: "🎟️", type: "Đặc quyền" },
+            { id: 4, name: "Quyền Chọn Chỗ Ngồi Yêu Thích", cost: 800, icon: "🪑", type: "Đặc quyền" },
+            { id: 5, name: "Khung Avatar Rồng Lửa Neon", cost: 1000, icon: "🔥", type: "Vật phẩm số" },
+            { id: 6, name: "Danh Hiệu 'Nhà Thông Thái' Hồ Sơ", cost: 600, icon: "📜", type: "Vật phẩm số" }
+        ];
+
+        // ĐIỀU KHIỂN ÂM THANH TOÀN DIỆN
+        const clickSound = document.getElementById('global-click');
+        const hoverSound = document.getElementById('hover-sound');
+        const successSound = document.getElementById('success-sound');
+
+        // Click bất kỳ đâu phát âm thanh (Ngoại trừ khi tương tác phần tử chuyên biệt cần ưu tiên âm thanh khác)
+        document.addEventListener('click', (e) => {
+            // Đảm bảo âm thanh phát mượt mà không bị nghẽn
+            clickSound.currentTime = 0;
+            clickSound.play().catch(() => {});
+        });
+
+        function playHover() {
+            hoverSound.currentTime = 0;
+            hoverSound.play().catch(() => {});
+        }
+
+        function playSuccess() {
+            successSound.currentTime = 0;
+            successSound.play().catch(() => {});
+        }
+
+        function updateXPDisplay() {
+            document.getElementById('xp-display').textContent = xp.toLocaleString() + " XP";
+            localStorage.setItem('e_elite_xp', xp);
+        }
+
+        function switchTab(tabIndex) {
+            selectedTab = tabIndex;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'text-white');
+                btn.classList.add('text-slate-600');
+            });
+            document.getElementById(`tab-${tabIndex}`).classList.add('active');
+            
+            renderPodium();
+            renderList();
+        }
+
+        function renderPodium() {
+            const container = document.getElementById('podium-container');
+            const data = allTabsData[selectedTab];
+            const r1 = data.find(s => s.rank === 1);
+            const r2 = data.find(s => s.rank === 2);
+            const r3 = data.find(s => s.rank === 3);
+
+            container.innerHTML = `
+                ${r2 ? `
+                <div onmouseenter="playHover()" class="interactive-element text-center order-2 sm:order-1 w-44 rank-card bg-white border border-slate-100 rounded-2xl p-4 shadow-sm relative mt-6 cursor-default">
+                    <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-slate-200 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm">TOP 2</div>
+                    <img src="${r2.avatar}" class="w-16 h-16 mx-auto rounded-xl object-cover shadow-inner border border-slate-200">
+                    <p class="font-bold text-xs text-slate-800 mt-2 truncate">${r2.name}</p>
+                    <p class="text-[10px] text-slate-400 font-bold">${r2.class}</p>
+                    <p class="text-[10px] font-bold text-slate-500 mt-1 italic truncate px-1">${r2.badge}</p>
+                    <p class="text-xs font-black text-emerald-600 mt-2 bg-emerald-50 px-2 py-0.5 rounded-lg w-fit mx-auto">${r2.score}</p>
+                </div>` : ''}
+
+                ${r1 ? `
+                <div id="winner-podium" onmouseenter="playHover()" class="interactive-element text-center order-1 sm:order-2 w-48 rank-card podium-1 bg-gradient-to-b from-amber-50 to-white border border-amber-200/70 rounded-3xl p-5 shadow-md relative z-10 cursor-default">
+                    <div class="absolute -top-4.5 left-1/2 -translate-x-1/2 text-2xl">👑</div>
+                    <img src="${r1.avatar}" class="w-20 h-20 mx-auto rounded-2xl object-cover shadow-md border-2 border-amber-300">
+                    <p class="font-extrabold text-sm text-slate-800 mt-2 truncate">${r1.name}</p>
+                    <p class="text-[10px] font-extrabold text-amber-600 uppercase tracking-wide mt-0.5">${r1.badge}</p>
+                    <p class="text-[10px] font-semibold text-slate-400">${r1.class}</p>
+                    <p class="text-xs font-black text-white mt-3 bg-gradient-to-r from-amber-500 to-orange-500 px-3.5 py-1 rounded-xl w-fit mx-auto shadow-sm">${r1.score}</p>
+                </div>` : ''}
+
+                ${r3 ? `
+                <div onmouseenter="playHover()" class="interactive-element text-center order-3 w-44 rank-card bg-white border border-slate-100 rounded-2xl p-4 shadow-sm relative mt-10 cursor-default">
+                    <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-orange-100 text-orange-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-white shadow-sm">TOP 3</div>
+                    <img src="${r3.avatar}" class="w-16 h-16 mx-auto rounded-xl object-cover shadow-inner border border-orange-100">
+                    <p class="font-bold text-xs text-slate-800 mt-2 truncate">${r3.name}</p>
+                    <p class="text-[10px] text-slate-400 font-bold">${r3.class}</p>
+                    <p class="text-[10px] font-bold text-orange-600 mt-1 italic truncate px-1">${r3.badge}</p>
+                    <p class="text-xs font-black text-emerald-600 mt-2 bg-emerald-50 px-2 py-0.5 rounded-lg w-fit mx-auto">${r3.score}</p>
+                </div>` : ''}
+            `;
+            // Tự động gán sự kiện hover bổ sung cho các thành phần động mới sinh ra
+            attachHoverToDynamicElements();
+        }
+
+        function renderList() {
+            const container = document.getElementById('leaderboard');
+            const listData = allTabsData[selectedTab].filter(s => s.rank > 3);
+
+            container.innerHTML = listData.map(s => `
+                <div onmouseenter="playHover()" class="interactive-element bg-white border border-slate-100 rounded-xl p-2.5 flex items-center gap-4 shadow-sm hover:border-slate-200 transition-colors cursor-default">
+                    <div class="text-xs font-extrabold text-slate-400 w-6 text-center">#${s.rank}</div>
+                    <img src="${s.avatar}" class="w-9 h-9 rounded-lg object-cover shadow-inner bg-slate-50">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-bold text-slate-800 truncate">${s.name}</p>
+                        <p class="text-[10px] text-slate-400 font-medium">${s.class} • <span class="text-slate-500">${s.subText}</span></p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-extrabold text-emerald-600">${s.score}</p>
+                    </div>
+                </div>
+            `).join('');
+            attachHoverToDynamicElements();
+        }
+
+        function attachHoverToDynamicElements() {
+            document.querySelectorAll('.interactive-element').forEach(el => {
+                el.onmouseenter = playHover;
+            });
+        }
+
+        function openRewardShop() {
+            const list = document.getElementById('reward-list');
+            list.innerHTML = rewards.map(r => `
+                <div onclick="redeemReward(${r.id}, event)" onmouseenter="playHover()"
+                     class="interactive-element bg-slate-50 border border-slate-100 rounded-2xl p-3 text-center cursor-pointer hover:border-emerald-400 hover:bg-white hover:shadow-md transition-all group">
+                    <span class="inline-block text-[9px] font-bold px-1.5 py-0.5 rounded-md mb-2 ${
+                        r.type === 'Hiện vật' ? 'bg-blue-50 text-blue-600' : r.type === 'Đặc quyền' ? 'bg-purple-50 text-purple-600' : 'bg-amber-50 text-amber-600'
+                    }">${r.type}</span>
+                    <div class="text-3xl mb-1 group-hover:scale-105 transition-transform">${r.icon}</div>
+                    <p class="font-bold text-[11px] text-slate-700 h-8 line-clamp-2 leading-tight">${r.name}</p>
+                    <span class="inline-block mt-2 bg-emerald-50 text-emerald-600 font-extrabold text-[10px] px-2 py-0.5 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                        ${r.cost} XP
+                    </span>
+                </div>
+            `).join('');
+            document.getElementById('reward-modal').classList.remove('hidden');
+            attachHoverToDynamicElements();
+        }
+
+        function closeRewardShop() { document.getElementById('reward-modal').classList.add('hidden'); }
+
+        function redeemReward(id, event) {
+            event.stopPropagation(); // Ngăn chặn sự kiện click toàn cục đè âm thanh
+            const reward = rewards.find(r => r.id === id);
+            if (xp >= reward.cost) {
+                xp -= reward.cost;
+                updateXPDisplay();
+                
+                // Hiệu ứng đồng thời: Âm thanh thành công + Pháo hoa Confetti
+                playSuccess();
+                launchConfetti();
+                
+                alert(`🎉 Tuyệt vời! Bạn đã đổi thành công [${reward.type}]: ${reward.name}. Hệ thống đã đồng bộ điểm số mới.`);
+                closeRewardShop();
+            } else {
+                alert("Số điểm tích lũy XP hiện tại chưa đủ để đổi phần quà này. Hãy tích lũy thêm nhé!");
+            }
+        }
+
+        function openSearchModal() {
+            document.getElementById('personal-modal').classList.remove('hidden');
+            document.getElementById('search-name').value = '';
+            document.getElementById('personal-result').classList.add('hidden');
+        }
+        
+        function closeSearchModal() { document.getElementById('personal-modal').classList.add('hidden'); }
+
+        function searchPersonal() {
+            const query = document.getElementById('search-name').value.trim().toLowerCase();
+            const resultDiv = document.getElementById('personal-result');
+            
+            if(!query) { alert("Vui lòng điền họ tên học viên cần tra cứu!"); return; }
+
+            // Tìm kiếm dữ liệu trên cấu trúc bảng Đại Cao Thủ (Tab 0)
+            const student = allTabsData[0].find(s => s.name.toLowerCase().includes(query));
+            resultDiv.classList.remove('hidden');
+
+            if(student) {
+                resultDiv.innerHTML = `
+                    <div onmouseenter="playHover()" class="interactive-element bg-emerald-50/50 border border-emerald-100 rounded-xl p-3.5 flex items-center gap-3 animate-in fade-in duration-300">
+                        <img src="${student.avatar}" class="w-10 h-10 rounded-lg object-cover">
+                        <div class="flex-1">
+                            <h4 class="font-bold text-xs text-slate-800">${student.name}</h4>
+                            <p class="text-[10px] text-slate-400 font-medium">${student.class} • Thứ hạng Tổng sắp: <span class="font-bold text-slate-700">#${student.rank}</span></p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-black text-emerald-600">${student.score}</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `<p class="text-center text-[11px] font-medium text-slate-400 py-2">❌ Không tìm thấy thông tin trùng khớp trên hệ thống.</p>`;
+            }
+            attachHoverToDynamicElements();
+        }
+
+        // HỆ THỐNG PHÁO HOA CONFETTI ĐỘNG CHUYÊN NGHIỆP
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth; 
+            canvas.height = window.innerHeight;
+            
+            let particles = [];
+            for (let i = 0; i < 120; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width, 
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 6 + 4, 
+                    speed: Math.random() * 5 + 4,
+                    color: ['#10B981', '#3B82F6', '#F59E0B', '#EC4899', '#8B5CF6'][Math.floor(Math.random() * 5)], 
+                    angle: Math.random() * 360
+                });
+            }
+            let frame = 0;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, i) => {
+                    p.y += p.speed; 
+                    p.angle += 5;
+                    ctx.save(); 
+                    ctx.translate(p.x, p.y); 
+                    ctx.rotate(p.angle * Math.PI / 180);
+                    ctx.fillStyle = p.color; 
+                    ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size); 
+                    ctx.restore();
+                    if (p.y > canvas.height) particles.splice(i, 1);
+                });
+                if (particles.length > 0 && frame < 150) { 
+                    frame++; 
+                    requestAnimationFrame(animate); 
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animate();
+        }
+
+        // Khởi tạo ứng dụng
+        window.onload = () => {
+            switchTab(0);
+            updateXPDisplay();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Thông Tin Phụ Huynh - E-Elite</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], },
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#10B981',
+                        warning: '#F59E0B',
+                        danger: '#EF4444',
+                        background: '#F3F4F6',
+                    }
+                }
+            }
+        }
+       // ====================== ĐĂNG XUẤT ======================
+function logout() {
+    if (confirm("Bạn có chắc muốn đăng xuất không?")) {
+        localStorage.removeItem('e_elite_parent_name');
+        localStorage.removeItem('e_elite_username');
+        localStorage.removeItem('e_elite_token');
+        
+        window.location.href = "login.html";
+    }
+}
+
+// ====================== QUAY VỀ TRANG CHỦ ======================
+function goToHome() {
+    window.location.href = "index.html";   // bỏ dấu cách thừa
+}
+    </script>
+    <style>
+        body { background-color: #F3F4F6; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-fade-in { animation: modalFadeIn 0.2s ease-out; }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 20px; }
+        
+        .post-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .post-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .comment-thread {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="text-gray-800 font-sans antialiased h-screen flex overflow-hidden">
+
+    <aside class="w-64 bg-white shadow-lg hidden md:flex flex-col z-20 transition-all duration-300 relative" id="sidebar">
+        <div class="h-16 flex items-center px-6 border-b border-gray-100">
+            <i class="fa-solid fa-graduation-cap text-primary text-2xl mr-3"></i>
+            <span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-blue-600 tracking-tight">E-Elite</span>
+        </div>
+        
+        <div class="p-4 border-b border-gray-100">
+            <p class="text-xs text-gray-400 uppercase font-semibold mb-2 tracking-wider">Đang theo dõi</p>
+            <div class="flex items-center p-2 bg-indigo-50 rounded-lg border border-indigo-100 cursor-pointer hover:bg-indigo-100 transition shadow-sm">
+                <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold mr-3 shadow-inner">A</div>
+                <div>
+                    <h3 class="font-semibold text-sm text-gray-800">Phạm Công Dương  </h3>
+                    <p class="text-xs text-primary font-medium">Lớp A1</p>
+                </div>
+                <i class="fa-solid fa-chevron-down ml-auto text-gray-400 text-xs"></i>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center px-4 py-3 bg-primary text-white rounded-lg transition shadow-md shadow-indigo-200">
+                <i class="fa-solid fa-chart-pie w-6 text-left"></i> <span class="font-medium">Tổng Quan</span>
+            </button>
+            <button onclick="switchTab('assignments')" id="nav-assignments" class="nav-btn w-full flex items-center px-4 py-3 text-gray-600 hover:bg-indigo-50 hover:text-primary rounded-lg transition">
+                <i class="fa-solid fa-book w-6 text-left"></i> <span class="font-medium">Bài Tập & Kết Quả</span>
+            </button>
+            <button onclick="switchTab('notifications')" id="nav-notifications" class="nav-btn w-full flex items-center px-4 py-3 text-gray-600 hover:bg-indigo-50 hover:text-primary rounded-lg transition relative">
+                <i class="fa-solid fa-bell w-6 text-left"></i> <span class="font-medium">Hộp Thư</span>
+                <span class="absolute right-4 top-3.5 flex h-3 w-3">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                </span>
+            </button>
+            <div class="pt-2 pb-1"><div class="h-px w-full bg-gray-100"></div></div>
+            <button onclick="switchTab('news')" id="nav-news" class="nav-btn w-full flex items-center px-4 py-3 text-gray-600 hover:bg-indigo-50 hover:text-primary rounded-lg transition">
+                <i class="fa-solid fa-newspaper w-6 text-left text-blue-500"></i> <span class="font-medium">Bảng Tin Trường</span>
+            </button>
+            <button onclick="switchTab('community')" id="nav-community" class="nav-btn w-full flex items-center px-4 py-3 text-gray-600 hover:bg-indigo-50 hover:text-primary rounded-lg transition">
+                <i class="fa-solid fa-users w-6 text-left text-green-500"></i> <span class="font-medium">Cộng Đồng Phụ Huynh</span>
+            </button>
+            <button onclick="switchTab('expert')" id="nav-expert" class="nav-btn w-full flex items-center px-4 py-3 text-gray-600 hover:bg-indigo-50 hover:text-primary rounded-lg transition">
+                <i class="fa-solid fa-robot w-6 text-left text-purple-500"></i> <span class="font-medium">Hỗ Trợ Chuyên Gia</span>
+            </button>
+            <button onclick="goToHome()" class="nav-btn w-full flex items-center px-4 py-3 text-gray-600 hover:bg-indigo-50 hover:text-primary rounded-lg transition">
+    <i class="fa-solid fa-home w-6 text-left text-indigo-500"></i> 
+    <span class="font-medium">Quay về trang chủ</span>
+</button>
+        </nav>
+        
+        <div class="p-4 border-t border-gray-100">
+           <button onclick="logout()" class="w-full flex items-center px-4 py-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition">
+    <i class="fa-solid fa-arrow-right-from-bracket w-6 text-left"></i>
+    <span class="font-medium">Đăng xuất</span>
+</button>
+        </div>
+    </aside>
+
+    <!-- Mobile Navigation -->
+    <div id="mobile-menu-overlay" class="fixed inset-0 bg-gray-900/50 z-40 hidden md:hidden backdrop-blur-sm" onclick="toggleMobileMenu()"></div>
+    <aside id="mobile-sidebar" class="fixed top-0 left-0 bottom-0 w-64 bg-white z-50 transform -translate-x-full transition-transform duration-300 md:hidden flex flex-col">
+        <div class="h-16 flex items-center justify-between px-6 border-b border-gray-100">
+            <div class="flex items-center">
+                <i class="fa-solid fa-graduation-cap text-primary text-xl mr-2"></i>
+                <span class="text-xl font-bold text-primary">E-Elite</span>
+            </div>
+            <button onclick="toggleMobileMenu()" class="text-gray-500"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+        <div class="p-4 border-b border-gray-100">
+            <div class="flex items-center p-2 bg-indigo-50 rounded-lg">
+                <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold mr-3">A</div>
+                <div><h3 class="font-semibold text-sm text-gray-800">Lê Diệu Linh </h3><p class="text-xs text-primary">Lớp A1</p></div>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+            <button onclick="switchTab('dashboard'); toggleMobileMenu()" class="nav-btn-mobile w-full flex items-center px-4 py-3 bg-primary text-white rounded-lg"><i class="fa-solid fa-chart-pie w-6 text-left"></i><span>Tổng Quan</span></button>
+            <button onclick="switchTab('assignments'); toggleMobileMenu()" class="nav-btn-mobile w-full flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg"><i class="fa-solid fa-book w-6 text-left"></i><span>Bài Tập</span></button>
+            <button onclick="switchTab('notifications'); toggleMobileMenu()" class="nav-btn-mobile w-full flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg"><i class="fa-solid fa-bell w-6 text-left"></i><span>Hộp Thư</span></button>
+            <button onclick="switchTab('news'); toggleMobileMenu()" class="nav-btn-mobile w-full flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg"><i class="fa-solid fa-newspaper w-6 text-left"></i><span>Bảng Tin</span></button>
+            <button onclick="switchTab('community'); toggleMobileMenu()" class="nav-btn-mobile w-full flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg"><i class="fa-solid fa-users w-6 text-left"></i><span>Cộng Đồng</span></button>
+            <button onclick="switchTab('expert'); toggleMobileMenu()" class="nav-btn-mobile w-full flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg"><i class="fa-solid fa-robot w-6 text-left"></i><span>Hỗ Trợ Chuyên Gia</span></button>
+        </nav>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+        <!-- Mobile Header -->
+        <header class="md:hidden h-16 bg-white shadow-sm flex items-center justify-between px-4 z-30">
+            <div class="flex items-center">
+                <button onclick="toggleMobileMenu()" class="text-gray-600 hover:text-primary mr-4 p-1"><i class="fa-solid fa-bars text-xl"></i></button>
+                <span class="font-bold text-gray-800 text-lg">E-Elite</span>
+            </div>
+            <img src="https://placehold.co/32x32/4F46E5/FFFFFF?text=PH" class="w-8 h-8 rounded-full border">
+        </header>
+
+        <!-- Top Header -->
+        <header class="hidden md:flex h-16 bg-white shadow-sm items-center justify-between px-8 z-10">
+            <h2 id="page-title" class="text-xl font-bold text-gray-800">Tổng quan học tập</h2>
+            <div class="flex items-center space-x-5">
+                <button onclick="switchTab('notifications')" class="text-gray-400 hover:text-primary transition relative group">
+                    <i class="fa-solid fa-envelope text-xl group-hover:scale-110 transition-transform"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white">4</span>
+                </button>
+                <div class="h-8 w-px bg-gray-200"></div>
+                <div class="flex items-center cursor-pointer hover:bg-gray-50 p-1.5 rounded-lg transition">
+    <img src="https://placehold.co/40x40/4F46E5/FFFFFF?text=PH" alt="Parent" class="w-9 h-9 rounded-full mr-3 border shadow-sm">
+    <div class="text-sm">
+        <p id="parent-display-name" class="font-semibold text-gray-700">Mẹ Phạm Công Dương</p>
+        <p class="text-xs text-gray-500">Phụ huynh</p>
+    </div>
+</div>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-4 md:p-8 relative scroll-smooth" id="main-scroll-area">
+            
+            <!-- DASHBOARD -->
+            <div id="view-dashboard" class="fade-in block max-w-7xl mx-auto">
+                <div class="bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-primary rounded-2xl p-6 text-white shadow-lg shadow-indigo-200 mb-8 flex flex-col md:flex-row justify-between items-center overflow-hidden relative">
+                    <div class="absolute inset-0 bg-gradient-to-r from-primary to-blue-600 opacity-90 z-0"></div>
+                    <div class="relative z-10 flex-1">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <span class="px-2.5 py-1 bg-white/20 rounded-full text-xs font-semibold backdrop-blur-sm">Tuần 20/05 - 26/05/2026</span>
+                        </div>
+                        <h1 class="text-2xl md:text-3xl font-bold mb-2">Chào buổi sáng, mẹ bé Phạm Công Dương !</h1>
+                        <p class="text-indigo-100 opacity-95 text-sm md:text-base max-w-2xl">Tuần này con đang duy trì phong độ rất tốt trong Tiếng Anh. Có một bài Writing Unit 2 con chưa hoàn thành. Bé Linh rất chăm chỉ luyện nghe mỗi ngày.</p>
+                    </div>
+                    <div class="relative z-10 mt-6 md:mt-0 bg-white p-4 rounded-xl shadow-lg text-center min-w-[140px] transform hover:scale-105 transition duration-300">
+                        <p class="text-xs text-gray-500 uppercase font-bold tracking-wider mb-1">Xếp loại Tháng</p>
+                        <p class="text-3xl font-extrabold text-primary flex justify-center items-center gap-1">Giỏi <i class="fa-solid fa-star text-yellow-400 text-xl"></i></p>
+                        <p class="text-[10px] text-green-500 font-medium mt-1"><i class="fa-solid fa-arrow-trend-up"></i> Tốt hơn tháng trước</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-800">Tình hình tuần này (Tiếng Anh)</h3>
+                    <button onclick="switchTab('assignments')" class="text-sm font-medium text-primary hover:underline">Xem chi tiết <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    <div onclick="filterFromDashboard('all')" class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex flex-col justify-center items-center text-center cursor-pointer hover:shadow-md hover:border-blue-200 transition group">
+                        <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-500 mb-3 group-hover:scale-110 transition"><i class="fa-solid fa-layer-group text-xl"></i></div>
+                        <h4 class="text-3xl font-bold text-gray-800">28</h4><p class="text-sm text-gray-500 font-medium mt-1">Bài đã giao</p>
+                    </div>
+                    <div onclick="filterFromDashboard('completed')" class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex flex-col justify-center items-center text-center cursor-pointer hover:shadow-md hover:border-green-200 transition group">
+                        <div class="w-12 h-12 rounded-full bg-green-50 flex items-center justify-center text-secondary mb-3 group-hover:scale-110 transition"><i class="fa-solid fa-circle-check text-xl"></i></div>
+                        <h4 class="text-3xl font-bold text-gray-800">22</h4><p class="text-sm text-gray-500 font-medium mt-1">Đã hoàn thành</p>
+                    </div>
+                    <div onclick="filterFromDashboard('attention')" class="bg-white rounded-xl p-5 shadow-sm border-2 border-transparent hover:border-red-200 flex flex-col justify-center items-center text-center cursor-pointer hover:shadow-md transition group relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-16 h-16 bg-red-50 rounded-bl-full -z-10 group-hover:scale-150 transition duration-500"></div>
+                        <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-danger mb-3 group-hover:scale-110 transition shadow-sm shadow-red-100"><i class="fa-solid fa-clock text-xl"></i></div>
+                        <h4 class="text-3xl font-bold text-danger drop-shadow-sm">6</h4><p class="text-sm font-semibold text-danger mt-1">Cần chú ý</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex flex-col justify-center items-center text-center">
+                        <div class="w-12 h-12 rounded-full bg-yellow-50 flex items-center justify-center text-warning mb-3"><i class="fa-solid fa-ranking-star text-xl"></i></div>
+                        <h4 class="text-3xl font-bold text-gray-800">8.9</h4><p class="text-sm text-gray-500 font-medium mt-1">Điểm trung bình</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="col-span-1 lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col">
+                        <div class="flex justify-between items-center mb-6">
+                            <div><h3 class="text-lg font-bold text-gray-800">Tiến độ học tập theo Unit - Tiếng Anh</h3><p class="text-xs text-gray-500">So sánh điểm số qua các tuần</p></div>
+                        </div>
+                        <div class="relative flex-1 w-full min-h-[300px]"><canvas id="progressChart"></canvas></div>
+                    </div>
+                    <div class="col-span-1 bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col h-full">
+                        <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-gray-800">Hoạt động gần đây</h3></div>
+                        <div class="space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar" id="recent-activities-list"></div>
+                        <button onclick="switchTab('assignments')" class="w-full mt-4 py-2 bg-gray-50 text-sm font-semibold text-primary rounded-lg hover:bg-indigo-50 transition border border-gray-100">Xem toàn bộ lịch sử</button>
+                    </div>
+                </div>
+
+                <!-- New Quick Tips Widget -->
+                <div class="mt-8 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h3 class="font-bold text-lg mb-4 flex items-center gap-2"><i class="fa-solid fa-lightbulb text-amber-500"></i> Mẹo học Tiếng Anh hôm nay</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-4 bg-amber-50 rounded-xl">
+                            <p class="text-sm font-medium">Dùng flashcard Anki mỗi sáng 10 phút để nhớ từ vựng Unit 5</p>
+                        </div>
+                        <div class="p-4 bg-emerald-50 rounded-xl">
+                            <p class="text-sm font-medium">Nghe podcast "English for Kids" khi đưa con đi học</p>
+                        </div>
+                        <div class="p-4 bg-sky-50 rounded-xl">
+                            <p class="text-sm font-medium">Thực hành nói theo video YouTube 5 phút trước khi ngủ</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ASSIGNMENTS -->
+            <div id="view-assignments" class="fade-in hidden h-full flex flex-col">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col flex-1">
+                    <div class="p-4 md:p-6 border-b border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4 bg-gray-50/50">
+                        <div class="flex space-x-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0 hide-scrollbar">
+                            <button id="btn-filter-all" onclick="filterList('all')" class="filter-btn px-4 py-2 bg-primary text-white text-sm font-bold rounded-lg whitespace-nowrap shadow-sm shadow-indigo-200 transition-all">Tất cả</button>
+                            <button id="btn-filter-attention" onclick="filterList('attention')" class="filter-btn px-4 py-2 bg-white border border-gray-200 text-gray-600 hover:bg-red-50 hover:text-danger hover:border-red-200 text-sm font-semibold rounded-lg whitespace-nowrap transition-all flex items-center gap-1">Cần chú ý <span class="bg-red-100 text-danger px-1.5 py-0.5 rounded text-[10px]" id="badge-attention">0</span></button>
+                            <button id="btn-filter-completed" onclick="filterList('completed')" class="filter-btn px-4 py-2 bg-white border border-gray-200 text-gray-600 hover:bg-green-50 hover:text-secondary hover:border-green-200 text-sm font-semibold rounded-lg whitespace-nowrap transition-all">Đã hoàn thành</button>
+                        </div>
+                        <div class="relative w-full md:w-72 flex-shrink-0">
+                            <input type="text" id="search-input" onkeyup="searchList()" placeholder="Tìm bài tập Tiếng Anh..." class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary shadow-sm transition">
+                            <i class="fa-solid fa-search absolute left-3.5 top-3 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto flex-1 h-0 relative">
+                        <table class="w-full text-left border-collapse min-w-[700px]">
+                            <thead class="sticky top-0 bg-gray-100/90 backdrop-blur z-10 shadow-sm">
+                                <tr class="text-gray-500 text-xs uppercase tracking-wider">
+                                    <th class="p-4 font-bold">Môn / Tên Bài Tập</th>
+                                    <th class="p-4 font-bold w-32">Hạn Nộp</th>
+                                    <th class="p-4 font-bold w-32">Trạng Thái</th>
+                                    <th class="p-4 font-bold text-center w-24">Điểm</th>
+                                    <th class="p-4 font-bold w-1/3">Tóm tắt nhận xét</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assignments-table-body" class="text-sm divide-y divide-gray-100"></tbody>
+                        </table>
+                        <div id="empty-state" class="hidden absolute inset-0 bg-white flex-col items-center justify-center p-12 text-center text-gray-500 z-0">
+                            <i class="fa-regular fa-folder-open text-4xl mb-3 text-gray-300"></i>
+                            <p class="font-medium">Không tìm thấy bài tập nào phù hợp.</p>
+                            <button onclick="document.getElementById('search-input').value=''; filterList('all')" class="mt-2 text-primary hover:underline text-sm">Xóa bộ lọc</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NOTIFICATIONS -->
+            <div id="view-notifications" class="fade-in hidden max-w-4xl mx-auto">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-1.5 mb-6 flex space-x-1">
+                    <button onclick="filterNotifications('all', this)" class="notif-btn flex-1 py-2 text-sm font-bold text-center rounded-lg bg-indigo-50 text-primary transition">Tất cả</button>
+                    <button onclick="filterNotifications('teacher', this)" class="notif-btn flex-1 py-2 text-sm font-semibold text-center rounded-lg text-gray-500 hover:bg-gray-50 transition">Từ Giáo Viên</button>
+                    <button onclick="filterNotifications('school', this)" class="notif-btn flex-1 py-2 text-sm font-semibold text-center rounded-lg text-gray-500 hover:bg-gray-50 transition">Từ Nhà Trường</button>
+                    <button onclick="filterNotifications('expert', this)" class="notif-btn flex-1 py-2 text-sm font-semibold text-center rounded-lg text-gray-500 hover:bg-gray-50 transition">Từ Chuyên Gia</button>
+                </div>
+
+                <div class="space-y-4" id="notifications-list">
+                    <!-- Notification 1 -->
+                    <div class="notif-item bg-indigo-50/50 border-l-4 border-primary rounded-r-xl p-5 shadow-sm relative transition hover:shadow-md" data-type="teacher">
+                        <div class="absolute top-5 right-5 w-2.5 h-2.5 bg-primary rounded-full animate-pulse"></div>
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 rounded-full bg-white shadow-sm border border-indigo-100 text-primary flex items-center justify-center mr-4 flex-shrink-0"><i class="fa-solid fa-chalkboard-user text-xl"></i></div>
+                            <div class="flex-1">
+                                <div class="flex items-center mb-1 flex-wrap gap-2">
+                                    <span class="text-xs font-bold px-2 py-0.5 bg-white border border-gray-200 rounded text-gray-700 shadow-sm">GVCN: Cô Nguyễn Thu Hà</span>
+                                    <span class="text-xs text-gray-500"><i class="fa-regular fa-clock mr-1"></i>Hôm nay, 10:15</span>
+                                </div>
+                                <h4 class="text-base font-bold text-gray-900 mb-2 mt-1">Nhận xét bài Speaking Unit 2</h4>
+                                <div class="bg-white p-3 rounded-lg border border-indigo-100 text-sm text-gray-700 leading-relaxed mb-3">
+                                    "Chào mẹ bé Linh, tuần này con phát âm khá tiến bộ. Tuy nhiên cần luyện thêm intonation. Mẹ có thể hỗ trợ con luyện 10 phút mỗi tối."
+                                </div>
+                                <button onclick="openReplyModal('Cô Nguyễn Thu Hà', 'Nhận xét bài Speaking Unit 2')" class="text-sm px-4 py-2 bg-primary font-medium text-white rounded-lg hover:bg-indigo-700 transition shadow-sm"><i class="fa-solid fa-reply mr-1"></i> Phản hồi lại</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notification 2 -->
+                    <div class="notif-item bg-white border border-gray-200 rounded-xl p-5 shadow-sm transition hover:shadow-md" data-type="school">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center mr-4 flex-shrink-0"><i class="fa-solid fa-building-columns text-xl"></i></div>
+                            <div>
+                                <div class="flex items-center mb-1">
+                                    <span class="text-xs font-bold px-2 py-0.5 bg-gray-100 rounded text-gray-600 mr-2 border border-gray-200">BGH Nhà trường</span>
+                                    <span class="text-xs text-gray-500"><i class="fa-regular fa-clock mr-1"></i>Hôm qua, 14:30</span>
+                                </div>
+                                <h4 class="text-base font-bold text-gray-800 mb-1 mt-1">Thông báo lịch kiểm tra Tiếng Anh học kỳ 2</h4>
+                                <p class="text-sm text-gray-600 leading-relaxed">
+                                    Kính gửi Quý Phụ huynh, lịch kiểm tra Tiếng Anh sẽ diễn ra ngày <strong>28/05/2026</strong>. Mong phụ huynh hỗ trợ con ôn tập từ vựng và ngữ pháp Unit 1-5.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- New Expert Notification -->
+                    <div class="notif-item bg-purple-50/60 border-l-4 border-purple-500 rounded-r-xl p-5 shadow-sm transition hover:shadow-md" data-type="expert">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center mr-4 flex-shrink-0"><i class="fa-solid fa-robot text-xl"></i></div>
+                            <div class="flex-1">
+                                <div class="flex items-center mb-1">
+                                    <span class="text-xs font-bold px-2 py-0.5 bg-purple-100 rounded text-purple-700">Chuyên gia E-Elite</span>
+                                    <span class="text-xs text-gray-500"><i class="fa-regular fa-clock mr-1"></i>2 giờ trước</span>
+                                </div>
+                                <h4 class="text-base font-bold text-gray-800">Gợi ý lộ trình luyện nghe cho bé Linh</h4>
+                                <p class="text-sm text-gray-600">Dựa trên kết quả gần đây, bé nên tập trung vào Cambridge Young Learners Movers. Tôi đã gửi tài liệu mẫu.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 text-center bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-8 border border-dashed border-blue-200 relative overflow-hidden">
+                        <div class="absolute right-0 top-0 opacity-10 transform scale-150"><i class="fa-solid fa-envelope text-9xl text-blue-500"></i></div>
+                        <div class="bg-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-md text-blue-500 relative z-10"><i class="fa-regular fa-envelope text-3xl"></i></div>
+                        <h4 class="font-bold text-xl text-gray-800 mb-2 relative z-10">Cập nhật nhanh qua Email</h4>
+                        <p class="text-sm text-gray-600 mb-5 max-w-md mx-auto relative z-10">Liên kết email để nhận báo cáo Tiếng Anh hàng tuần và gợi ý từ AI.</p>
+                        <button onclick="openEmailSetupModal()" class="relative z-10 px-6 py-2.5 bg-white border border-gray-300 text-gray-800 font-bold rounded-lg hover:bg-gray-50 hover:text-primary transition shadow-sm hover:shadow-md"><i class="fa-solid fa-gear mr-2"></i> Thiết lập Email ngay</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEWS -->
+            <div id="view-news" class="fade-in hidden max-w-6xl mx-auto">
+                <div class="w-full bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8 relative group cursor-pointer" onclick="openArticleModal('Lễ Vinh Danh Học Sinh Tiêu Biểu', 'https://picsum.photos/seed/school1/1200/500')">
+                    <div class="h-64 md:h-80 w-full overflow-hidden">
+                        <img src="https://picsum.photos/seed/school1/1200/500" alt="Banner" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/40 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 p-6 md:p-8 w-full">
+                        <span class="bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3 inline-block">Tin Nổi Bật</span>
+                        <h2 class="text-2xl md:text-4xl font-bold text-white mb-2 shadow-sm">Lễ Vinh Danh Học Sinh Tiêu Biểu Tháng 5/2026</h2>
+                        <p class="text-gray-200 text-sm md:text-base max-w-2xl line-clamp-2">Nhiều em học sinh có thành tích xuất sắc môn Tiếng Anh...</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-end mb-4">
+                    <h3 class="text-xl font-bold text-gray-800 border-l-4 border-primary pl-3">Tin Tức & Kỹ Năng Tiếng Anh</h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition group cursor-pointer flex flex-col" onclick="openArticleModal('Phương pháp học từ vựng hiệu quả', 'https://picsum.photos/seed/kid1/600/400')">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://picsum.photos/seed/kid1/600/400" alt="News" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col">
+                            <span class="text-xs font-semibold text-secondary mb-2 uppercase"><i class="fa-solid fa-lightbulb mr-1"></i> Kỹ Năng</span>
+                            <h4 class="font-bold text-gray-800 text-lg mb-2 group-hover:text-primary transition">5 cách học từ vựng Tiếng Anh cho trẻ hiệu quả</h4>
+                            <p class="text-gray-600 text-sm flex-1 line-clamp-3">Chia sẻ các phương pháp vui chơi kết hợp học từ vựng...</p>
+                            <div class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+                                <span><i class="fa-regular fa-calendar mr-1"></i> Hôm qua</span>
+                                <span class="text-primary font-semibold group-hover:underline">Đọc tiếp <i class="fa-solid fa-arrow-right text-[10px] ml-1"></i></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition group cursor-pointer flex flex-col" onclick="openArticleModal('Luyện nghe Tiếng Anh cùng phim hoạt hình', 'https://picsum.photos/seed/food1/600/400')">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://picsum.photos/seed/food1/600/400" alt="News" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col">
+                            <span class="text-xs font-semibold text-warning mb-2 uppercase"><i class="fa-solid fa-headphones mr-1"></i> Luyện Nghe</span>
+                            <h4 class="font-bold text-gray-800 text-lg mb-2 group-hover:text-primary transition">Phim hoạt hình hay để luyện nghe Tiếng Anh cho bé</h4>
+                            <p class="text-gray-600 text-sm flex-1 line-clamp-3">Danh sách các bộ phim phù hợp lứa tuổi tiểu học...</p>
+                            <div class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+                                <span><i class="fa-regular fa-calendar mr-1"></i> 18/05/2026</span>
+                                <span class="text-primary font-semibold group-hover:underline">Đọc tiếp</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional News -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition group cursor-pointer flex flex-col" onclick="openArticleModal('Cách khích lệ con học ngoại ngữ', 'https://picsum.photos/seed/motivation/600/400')">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://picsum.photos/seed/motivation/600/400" alt="News" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col">
+                            <span class="text-xs font-semibold text-rose-500 mb-2 uppercase"><i class="fa-solid fa-heart mr-1"></i> Tâm Lý</span>
+                            <h4 class="font-bold text-gray-800 text-lg mb-2 group-hover:text-primary transition">Cách khích lệ con yêu thích Tiếng Anh hơn</h4>
+                            <p class="text-gray-600 text-sm flex-1 line-clamp-3">Những mẹo tâm lý từ chuyên gia giáo dục...</p>
+                            <div class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+                                <span><i class="fa-regular fa-calendar mr-1"></i> 20/05/2026</span>
+                                <span class="text-primary font-semibold group-hover:underline">Đọc tiếp</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMMUNITY -->
+            <div id="view-community" class="fade-in hidden max-w-5xl mx-auto">
+                <div class="bg-green-50 text-green-800 p-5 rounded-2xl border border-green-200 mb-8 flex items-start gap-4">
+                    <i class="fa-solid fa-shield-heart mt-1 text-green-600 text-2xl"></i>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-lg">Không gian giao lưu thân thiện & Hỗ trợ học tập</h4>
+                        <p class="text-sm mt-1">Chia sẻ kinh nghiệm, hỏi đáp cùng phụ huynh, giáo viên, chuyên gia và AI thông minh. Tương tác như Facebook!</p>
+                    </div>
+                    <button onclick="openAskAIModal()" class="bg-white text-primary border border-primary hover:bg-primary hover:text-white px-5 py-2.5 rounded-2xl font-semibold flex items-center gap-2 transition">
+                        <i class="fa-solid fa-robot"></i> Hỏi AI ngay
+                    </button>
+                </div>
+
+                <!-- Community Tabs -->
+                <div class="flex border-b border-gray-200 mb-6 overflow-x-auto hide-scrollbar">
+                    <button onclick="filterCommunityCategory('all')" id="comm-tab-all" class="comm-tab px-6 py-3 font-semibold border-b-2 border-primary text-primary">Tất cả</button>
+                    <button onclick="filterCommunityCategory('parent')" id="comm-tab-parent" class="comm-tab px-6 py-3 font-semibold text-gray-500 hover:text-gray-700">Phụ huynh</button>
+                    <button onclick="filterCommunityCategory('teacher')" id="comm-tab-teacher" class="comm-tab px-6 py-3 font-semibold text-gray-500 hover:text-gray-700">Giáo viên</button>
+                    <button onclick="filterCommunityCategory('expert')" id="comm-tab-expert" class="comm-tab px-6 py-3 font-semibold text-gray-500 hover:text-gray-700">Chuyên gia</button>
+                    <button onclick="filterCommunityCategory('ai')" id="comm-tab-ai" class="comm-tab px-6 py-3 font-semibold text-gray-500 hover:text-gray-700">AI Hỗ trợ</button>
+                </div>
+
+                <!-- Create Post -->
+                <div class="bg-white rounded-3xl shadow-sm border border-gray-200 p-6 mb-8">
+                    <div class="flex gap-4 mb-4">
+                        <img src="https://placehold.co/48x48/4F46E5/FFFFFF?text=PH" class="w-12 h-12 rounded-2xl border-2 border-white shadow">
+                        <textarea id="community-post-text" rows="3" class="flex-1 bg-gray-50 border border-gray-200 rounded-3xl p-5 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white transition resize-none" placeholder="Bạn đang nghĩ gì về việc học Tiếng Anh của con?"></textarea>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex gap-6 text-gray-500">
+                            <button onclick="simulateImageUpload()" class="hover:text-primary flex items-center gap-2 text-sm font-medium">
+                                <i class="fa-regular fa-image text-xl"></i> 
+                                <span>Ảnh/Video</span>
+                            </button>
+                            <button onclick="openAskAIModal()" class="hover:text-purple-600 flex items-center gap-2 text-sm font-medium">
+                                <i class="fa-solid fa-robot text-xl"></i> 
+                                <span>Hỏi AI</span>
+                            </button>
+                        </div>
+                        <button onclick="postCommunity()" class="bg-primary text-white px-10 py-3 rounded-3xl font-bold hover:bg-indigo-700 transition flex items-center gap-3 shadow-md">
+                            <i class="fa-solid fa-paper-plane"></i> 
+                            <span>Đăng</span>
+                        </button>
+                    </div>
+                    <div id="post-image-preview" class="hidden mt-4 border border-dashed border-gray-300 rounded-2xl p-4 text-center text-sm text-gray-500"></div>
+                </div>
+
+                <div id="community-feed" class="space-y-8"></div>
+            </div>
+
+            <!-- EXPERT SUPPORT -->
+            <div id="view-expert" class="fade-in hidden max-w-4xl mx-auto">
+                <h2 class="text-2xl font-bold mb-6">Hỗ trợ từ Chuyên gia & AI</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- AI Chat Preview -->
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl flex items-center justify-center text-white">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold">E-Elite AI Tutor</p>
+                                <p class="text-xs text-green-600">Online • Trả lời ngay</p>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 rounded-2xl p-5 mb-6 text-sm">
+                            Chào mẹ! Bé Linh đang gặp khó khăn với thì Present Continuous phải không ạ? Mẹ muốn mình giải thích chi tiết với ví dụ vui không?
+                        </div>
+                        <button onclick="openAskAIModal()" class="w-full py-4 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-2xl font-semibold">Bắt đầu trò chuyện với AI</button>
+                    </div>
+
+                    <!-- Expert List -->
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border space-y-6">
+                        <h3 class="font-bold flex items-center gap-2"><i class="fa-solid fa-user-tie text-amber-500"></i> Chuyên gia sẵn sàng hỗ trợ</h3>
+                        
+                        <div class="flex gap-4 items-center p-4 hover:bg-gray-50 rounded-2xl cursor-pointer">
+                            <img src="https://picsum.photos/id/64/64" class="w-14 h-14 rounded-2xl object-cover">
+                            <div class="flex-1">
+                                <p class="font-semibold">TS. Trần Minh Ngọc</p>
+                                <p class="text-xs text-gray-500">Chuyên gia Ngôn ngữ học Anh - 15 năm kinh nghiệm</p>
+                                <p class="text-xs text-emerald-600 mt-1">• Đang online</p>
+                            </div>
+                            <button onclick="alert('Đã gửi yêu cầu tư vấn đến TS. Trần Minh Ngọc!')" class="text-primary text-sm font-medium">Nhắn tin</button>
+                        </div>
+
+                        <div class="flex gap-4 items-center p-4 hover:bg-gray-50 rounded-2xl cursor-pointer">
+                            <img src="https://picsum.photos/id/201/64" class="w-14 h-14 rounded-2xl object-cover">
+                            <div class="flex-1">
+                                <p class="font-semibold">Cô Emily Carter</p>
+                                <p class="text-xs text-gray-500">Giáo viên bản ngữ - Cambridge Examiner</p>
+                            </div>
+                            <button onclick="alert('Đã gửi yêu cầu!')" class="text-primary text-sm font-medium">Nhắn tin</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- GLOBAL MODAL -->
+    <div id="global-modal" class="hidden fixed inset-0 bg-gray-900/70 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div id="modal-content" class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] modal-fade-in relative">
+            <div class="px-6 py-5 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-3xl">
+                <h3 id="modal-title" class="font-bold text-xl text-gray-800"></h3>
+                <button onclick="closeModal()" class="w-9 h-9 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-red-100 hover:text-red-500 transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6 overflow-y-auto custom-scrollbar flex-1"></div>
+            <div id="modal-footer" class="px-6 py-5 border-t border-gray-100 bg-gray-50 flex justify-end gap-3 rounded-b-3xl"></div>
+        </div>
+    </div>
+
+    <script>
+        // Mock Data - Expanded
+        const subjects = ['Tiếng Anh 5', 'Ngữ pháp Tiếng Anh', 'Từ vựng Unit 5', 'Luyện Nghe', 'Luyện Nói', 'Reading Comprehension', 'Writing Skill'];
+        const teachers = ['Cô Nguyễn Thu Hà', 'Ms. Sarah', 'Cô Lê Phương Anh', 'Mr. David', 'Thầy Minh Quân'];
+
+        const assignmentsData = {};
+        let mockCounter = 1;
+
+        function createMockHW(subject, title, type, daysOffset, score, comment) {
+            const today = new Date('2026-05-22');
+            const deadlineDate = new Date(today);
+            deadlineDate.setDate(today.getDate() + daysOffset);
+            const dateStr = deadlineDate.toLocaleDateString('vi-VN');
+
+            const id = 'hw_' + mockCounter++;
+            let status = 'pending';
+            if(type === 'done') status = 'completed';
+            if(type === 'wait') status = 'grading';
+            if(type === 'late' && daysOffset < 0) status = 'overdue';
+
+            const teacher = teachers[Math.floor(Math.random() * teachers.length)];
+
+            assignmentsData[id] = {
+                id, subject, title, deadline: dateStr,
+                status, score: score || '-', comment: comment || '', teacher,
+                history: [
+                    { time: 'Hệ thống', event: 'Giáo viên giao bài', type: 'system' }
+                ]
+            };
+            
+            if(status === 'completed' || status === 'grading') {
+                assignmentsData[id].history.push({ time: 'Học sinh', event: 'Đã nộp bài', type: 'user' });
+            }
+            if(status === 'completed') {
+                assignmentsData[id].history.push({ time: 'Giáo viên', event: 'Đã chấm và nhận xét', type: 'teacher' });
+            }
+            if(status === 'overdue') {
+                assignmentsData[id].history.push({ time: 'Hệ thống', event: 'Quá hạn!', type: 'alert' });
+            }
+        }
+        // ==================== HIỂN THỊ TÊN PHỤ HUYNH (ROBUST) ====================
+function updateParentName() {
+    const nameEl = document.getElementById('parent-display-name');
+    if (!nameEl) {
+        console.error("❌ Không tìm thấy #parent-display-name");
+        return;
+    }
+    
+    const savedName = localStorage.getItem('e_elite_parent_name');
+    if (savedName) {
+        nameEl.textContent = savedName;
+        console.log("✅ Đã hiển thị tên:", savedName);
+    } else {
+        console.log("⚠️ Chưa có tên trong localStorage. Hãy test bằng lệnh sau trong Console:");
+        console.log("localStorage.setItem('e_elite_parent_name', 'Mẹ Phạm Công Dương'); location.reload();");
+    }
+}
+
+// Chạy nhiều lần để chắc chắn
+window.addEventListener('load', updateParentName);
+document.addEventListener('DOMContentLoaded', updateParentName);
+
+        // Populate more English assignments
+        createMockHW('Tiếng Anh 5', 'Grammar: Simple Present', 'done', -2, '9.5', 'Rất tốt về cấu trúc câu.');
+        createMockHW('Tiếng Anh 5', 'Writing: My Family', 'wait', -1, '-', '');
+        createMockHW('Tiếng Anh 5', 'Reading: Zoo Adventure', 'late', -3, '-', 'Quá hạn. Nhắc con hoàn thành.');
+        createMockHW('Tiếng Anh 5', 'Vocabulary Unit 5', 'done', -5, '8.5', 'Từ vựng tốt, cần phát âm.');
+        createMockHW('Tiếng Anh 5', 'Listening Practice', 'pending', 3, '-', '');
+        createMockHW('Tiếng Anh 5', 'Speaking: Self Introduction', 'pending', 2, '-', '');
+        createMockHW('Tiếng Anh 5', 'Writing Story: My Pet', 'done', -4, '9.0', 'Câu chuyện sáng tạo và có hình ảnh minh họa.');
+        createMockHW('Tiếng Anh 5', 'Project: My Dream Job', 'grading', 1, '-', 'Đang chờ cô chấm.');
+
+        const statusConfig = {
+            'completed': { label: 'Đã nộp', bg: 'bg-green-100', text: 'text-green-800', icon: 'fa-check' },
+            'grading': { label: 'Chờ chấm', bg: 'bg-blue-100', text: 'text-blue-800', icon: 'fa-hourglass-half' },
+            'overdue': { label: 'Quá hạn', bg: 'bg-red-100', text: 'text-red-800', icon: 'fa-triangle-exclamation' },
+            'pending': { label: 'Chưa làm', bg: 'bg-gray-100', text: 'text-gray-800', icon: 'fa-file' }
+        };
+
+        // Render Assignments
+        function renderAssignmentsTable(filter = 'all', searchQuery = '') {
+            const tbody = document.getElementById('assignments-table-body');
+            const emptyState = document.getElementById('empty-state');
+            tbody.innerHTML = '';
+            
+            let count = 0;
+            let attentionCount = 0;
+            const query = searchQuery.toLowerCase();
+
+            const sortedData = Object.values(assignmentsData).sort((a, b) => {
+                if(a.status === 'overdue' && b.status !== 'overdue') return -1;
+                if(b.status === 'overdue' && a.status !== 'overdue') return 1;
+                return 0;
+            });
+
+            sortedData.forEach(hw => {
+                if(hw.status === 'overdue' || hw.status === 'pending') attentionCount++;
+
+                let show = true;
+                if (filter === 'attention' && !['overdue','pending'].includes(hw.status)) show = false;
+                if (filter === 'completed' && hw.status !== 'completed') show = false;
+                if (query && !hw.title.toLowerCase().includes(query) && !hw.subject.toLowerCase().includes(query)) show = false;
+
+                if (show) {
+                    count++;
+                    const conf = statusConfig[hw.status];
+                    const rowClass = hw.status === 'overdue' ? 'bg-red-50/30 hover:bg-red-50' : 'hover:bg-gray-50';
+                    
+                    const tr = document.createElement('tr');
+                    tr.className = `border-b border-gray-100 cursor-pointer transition ${rowClass}`;
+                    tr.onclick = () => openDetailModal(hw.id);
+                    tr.innerHTML = `
+                        <td class="p-4"><div class="font-bold">${hw.title}</div><div class="text-xs text-primary">${hw.subject}</div></td>
+                        <td class="p-4 text-sm ${hw.status==='overdue' ? 'text-danger font-bold' : ''}">${hw.deadline}</td>
+                        <td class="p-4"><span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold ${conf.bg} ${conf.text}"><i class="fa-solid ${conf.icon} mr-1"></i>${conf.label}</span></td>
+                        <td class="p-4 text-center font-bold">${hw.score}</td>
+                        <td class="p-4 text-sm text-gray-600">${hw.comment ? hw.comment.substring(0,60)+'...' : 'Chưa có nhận xét'}</td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            });
+
+            document.getElementById('badge-attention').innerText = attentionCount;
+            emptyState.classList.toggle('hidden', count > 0);
+        }
+
+        function renderRecentActivities() {
+            const container = document.getElementById('recent-activities-list');
+            container.innerHTML = '';
+            Object.values(assignmentsData).filter(h => h.status !== 'pending').slice(0,5).forEach(hw => {
+                let html = `
+                <div onclick="openDetailModal('${hw.id}')" class="flex gap-3 cursor-pointer hover:bg-gray-50 p-3 rounded-2xl">
+                    <div class="w-9 h-9 rounded-2xl bg-green-100 flex items-center justify-center text-green-600 flex-shrink-0">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium truncate">${hw.title}</p>
+                        <p class="text-xs text-gray-500">${hw.subject} • ${hw.deadline}</p>
+                    </div>
+                </div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        // Filter functions
+        function filterList(status) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('bg-primary','text-white'));
+            document.getElementById(`btn-filter-${status}`).classList.add('bg-primary','text-white');
+            renderAssignmentsTable(status, document.getElementById('search-input').value);
+        }
+
+        function searchList() {
+            let active = 'all';
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if(btn.classList.contains('bg-primary')) active = btn.id.replace('btn-filter-','');
+            });
+            renderAssignmentsTable(active, document.getElementById('search-input').value);
+        }
+
+        function filterFromDashboard(status) {
+            switchTab('assignments');
+            setTimeout(() => filterList(status), 50);
+        }
+
+        // Modals
+        function openDetailModal(hwId) {
+            const hw = assignmentsData[hwId];
+            if(!hw) return;
+            
+            document.getElementById('modal-title').innerText = hw.title;
+            const body = document.getElementById('modal-body');
+            body.innerHTML = `
+                <div class="space-y-6">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs">${hw.subject}</span>
+                            <p class="mt-3 text-2xl font-semibold">${hw.title}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-5xl font-bold text-primary">${hw.score}</p>
+                            <p class="text-xs text-gray-500">Điểm</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div><strong>Hạn nộp:</strong><br>${hw.deadline}</div>
+                        <div><strong>Giáo viên:</strong><br>${hw.teacher}</div>
+                    </div>
+                    ${hw.comment ? `<div class="bg-amber-50 p-5 rounded-2xl border border-amber-100 italic">"${hw.comment}"</div>` : ''}
+                    <div class="pt-4 border-t">
+                        <h4 class="font-medium mb-3">Lịch sử bài tập</h4>
+                        <div class="space-y-3 text-sm">
+                            ${hw.history.map(h => `<div class="flex gap-3"><span class="text-gray-400 w-20">${h.time}</span><span>${h.event}</span></div>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-footer').innerHTML = `
+                <button onclick="closeModal()" class="px-8 py-3 bg-gray-200 rounded-2xl">Đóng</button>
+            `;
+            document.getElementById('global-modal').classList.remove('hidden');
+        }
+
+        function openReplyModal(teacher, context) {
+            document.getElementById('modal-title').innerText = `Nhắn tin cho ${teacher}`;
+            document.getElementById('modal-body').innerHTML = `
+                <textarea id="reply-textarea" class="w-full h-52 p-5 border rounded-3xl focus:ring-2 focus:ring-primary text-sm" placeholder="Viết tin nhắn phản hồi..."></textarea>
+            `;
+            document.getElementById('modal-footer').innerHTML = `
+                <button onclick="closeModal()" class="px-8 py-3 bg-gray-200 rounded-2xl">Hủy</button>
+                <button onclick="sendReply()" class="px-8 py-3 bg-primary text-white rounded-2xl">Gửi tin nhắn</button>
+            `;
+            document.getElementById('global-modal').classList.remove('hidden');
+        }
+
+        function sendReply() {
+            alert("Tin nhắn đã được gửi thành công đến giáo viên!");
+            closeModal();
+        }
+
+        function openEmailSetupModal() {
+            document.getElementById('modal-title').innerText = "Thiết lập nhận thông báo Email";
+            document.getElementById('modal-body').innerHTML = `
+                <input type="email" value="me.phamcongduong@gmail.com" class="w-full p-5 border rounded-3xl mb-6 text-sm">
+                <div class="space-y-4 text-sm">
+                    <label class="flex items-center gap-3"><input type="checkbox" checked class="w-4 h-4"> Báo cáo tiến độ hàng tuần</label>
+                    <label class="flex items-center gap-3"><input type="checkbox" checked class="w-4 h-4"> Nhắc nhở bài tập sắp hạn</label>
+                    <label class="flex items-center gap-3"><input type="checkbox" class="w-4 h-4"> Gợi ý học tập từ AI</label>
+                </div>
+            `;
+            document.getElementById('modal-footer').innerHTML = `<button onclick="closeModal()" class="px-8 py-3 bg-primary text-white rounded-2xl">Lưu thiết lập</button>`;
+            document.getElementById('global-modal').classList.remove('hidden');
+        }
+
+        function openArticleModal(title, img) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerHTML = `
+                <img src="${img}" class="w-full rounded-3xl mb-8 shadow">
+                <div class="prose prose-lg max-w-none">
+                    <p>Bài viết chi tiết chia sẻ kinh nghiệm, kỹ năng và các cập nhật mới nhất về chương trình Tiếng Anh tại E-Elite.</p>
+                    <p class="mt-6">Mời quý phụ huynh cùng đọc để hỗ trợ con em mình tốt hơn.</p>
+                </div>
+            `;
+            document.getElementById('modal-footer').innerHTML = `<button onclick="closeModal()" class="px-8 py-3 bg-gray-200 rounded-2xl">Đóng</button>`;
+            document.getElementById('global-modal').classList.remove('hidden');
+        }
+
+        function openAskAIModal() {
+            document.getElementById('modal-title').innerHTML = `Trò chuyện với <span class="text-purple-600">E-Elite AI</span>`;
+            document.getElementById('modal-body').innerHTML = `
+                <div class="h-96 bg-gray-50 rounded-3xl p-6 mb-6 overflow-y-auto text-sm space-y-6" id="ai-chat-window">
+                    <div class="flex gap-4">
+                        <div class="w-8 h-8 bg-purple-100 rounded-2xl flex items-center justify-center flex-shrink-0">🤖</div>
+                        <div class="bg-white p-4 rounded-3xl rounded-tl-none">Chào mẹ Dương! Hôm nay mình có thể hỗ trợ gì cho bé Linh?</div>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <input id="ai-input" type="text" class="flex-1 border border-gray-300 rounded-3xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-purple-400" placeholder="Ví dụ: Làm sao để bé yêu thích Speaking?">
+                    <button onclick="sendAIMessage()" class="bg-purple-600 text-white w-12 h-12 rounded-3xl flex items-center justify-center"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            `;
+            document.getElementById('modal-footer').innerHTML = `<button onclick="closeModal()" class="px-8 py-3 bg-gray-200 rounded-2xl">Kết thúc</button>`;
+            document.getElementById('global-modal').classList.remove('hidden');
+        }
+
+        function sendAIMessage() {
+            const input = document.getElementById('ai-input');
+            if (!input.value.trim()) return;
+            
+            const chatWindow = document.getElementById('ai-chat-window');
+            chatWindow.innerHTML += `
+                <div class="flex justify-end">
+                    <div class="bg-primary text-white p-4 rounded-3xl rounded-tr-none max-w-[80%]">${input.value}</div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                chatWindow.innerHTML += `
+                    <div class="flex gap-4">
+                        <div class="w-8 h-8 bg-purple-100 rounded-2xl flex items-center justify-center flex-shrink-0">🤖</div>
+                        <div class="bg-white p-4 rounded-3xl rounded-tl-none">Rất tốt! Mẹ có thể thử phương pháp "Role Play" mỗi tối 10 phút với con. Mình có thể gợi ý kịch bản nếu mẹ cần.</div>
+                    </div>
+                `;
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            }, 800);
+            
+            input.value = '';
+        }
+
+        function closeModal() {
+            document.getElementById('global-modal').classList.add('hidden');
+        }
+
+        // ================ ENHANCED COMMUNITY SECTION ================
+        let communityPosts = [
+            {
+                id: 1,
+                author: "Mẹ Lan Anh",
+                role: "parent",
+                avatar: "https://picsum.photos/id/64/48",
+                time: "15 phút trước",
+                content: "Mẹ nào có kinh nghiệm luyện Speaking cho bé lớp 5 không ạ? Con mình hay ngại nói.",
+                likes: 12,
+                comments: [
+                    { author: "Cô Nguyễn Thu Hà", content: "Mẹ thử dùng trò chơi role-play hàng ngày nhé!", time: "10p" },
+                    { author: "Mẹ Minh", content: "Con mình cũng vậy, mình cho xem Peppa Pig rồi bắt chước.", time: "5p" }
+                ],
+                image: null,
+                tags: ["speaking", "lớp 5"]
+            },
+            {
+                id: 2,
+                author: "Cô Nguyễn Thu Hà",
+                role: "teacher",
+                avatar: "https://picsum.photos/id/201/48",
+                time: "Hôm qua",
+                content: "Nhắc nhở các phụ huynh: Tuần sau lớp A1 sẽ có buổi thực hành giao tiếp với giáo viên bản ngữ.",
+                likes: 28,
+                comments: [],
+                image: "https://picsum.photos/id/237/600/400",
+                tags: ["thông báo"]
+            },
+            {
+                id: 3,
+                author: "TS. Trần Minh Ngọc",
+                role: "expert",
+                avatar: "https://picsum.photos/id/64/48",
+                time: "2 ngày trước",
+                content: "Từ vựng Unit 6 nên học qua mindmap và storytelling. Bé sẽ nhớ lâu hơn rất nhiều.",
+                likes: 41,
+                comments: [
+                    { author: "Mẹ Lan Anh", content: "Cảm ơn thầy! Có template mindmap không ạ?", time: "1 ngày" }
+                ],
+                image: null,
+                tags: ["tuvung"]
+            },
+            {
+                id: 4,
+                author: "E-Elite AI",
+                role: "ai",
+                avatar: "https://picsum.photos/id/180/48",
+                time: "3 ngày trước",
+                content: "Gợi ý playlist YouTube hay nhất cho trẻ 9-11 tuổi luyện nghe: Super Simple Songs, Peppa Pig English...",
+                likes: 67,
+                comments: [],
+                image: "https://picsum.photos/id/180/600/400",
+                tags: ["nghe"]
+            }
+        ];
+
+        let currentFilter = 'all';
+
+        function renderCommunityFeed(category = 'all') {
+            currentFilter = category;
+            const feed = document.getElementById('community-feed');
+            feed.innerHTML = '';
+            
+            const filteredPosts = category === 'all' ? communityPosts : communityPosts.filter(p => p.role === category);
+            
+            filteredPosts.forEach(post => {
+                let badge = '';
+                if (post.role === 'teacher') badge = `<span class="text-xs bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded-full">Giáo viên</span>`;
+                if (post.role === 'expert') badge = `<span class="text-xs bg-amber-100 text-amber-700 px-2.5 py-0.5 rounded-full">Chuyên gia</span>`;
+                if (post.role === 'ai') badge = `<span class="text-xs bg-purple-100 text-purple-700 px-2.5 py-0.5 rounded-full">AI</span>`;
+
+                let imageHTML = '';
+                if (post.image) {
+                    imageHTML = `<img src="${post.image}" class="w-full rounded-2xl mt-4 mb-6 shadow-sm">`;
+                }
+
+                let commentsHTML = '';
+                if (post.comments && post.comments.length > 0) {
+                    commentsHTML = `
+                        <div class="comment-thread mt-4 pt-4 border-t border-gray-100">
+                            ${post.comments.map(c => `
+                                <div class="flex gap-3 mb-3">
+                                    <div class="w-7 h-7 bg-gray-200 rounded-full flex-shrink-0"></div>
+                                    <div>
+                                        <p class="text-xs font-medium">${c.author}</p>
+                                        <p class="text-sm">${c.content}</p>
+                                        <p class="text-[10px] text-gray-400">${c.time}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                const postHTML = `
+                <div class="post-card bg-white rounded-3xl shadow-sm border p-6" data-id="${post.id}">
+                    <div class="flex items-center gap-3 mb-5">
+                        <img src="${post.avatar}" class="w-11 h-11 rounded-2xl object-cover">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                                <p class="font-semibold">${post.author}</p>
+                                ${badge}
+                            </div>
+                            <p class="text-xs text-gray-500">${post.time}</p>
+                        </div>
+                    </div>
+                    <p class="mb-6 leading-relaxed text-[15px]">${post.content}</p>
+                    ${imageHTML}
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        ${post.tags.map(tag => `<span class="text-[10px] bg-gray-100 px-3 py-1 rounded-full">#${tag}</span>`).join('')}
+                    </div>
+                    <div class="flex justify-between items-center text-gray-500 text-sm border-t border-gray-100 pt-4">
+                        <button onclick="likePost(this)" class="flex items-center gap-2 hover:text-primary transition">
+                            <i class="fa-solid fa-thumbs-up"></i> 
+                            <span class="like-count">${post.likes}</span>
+                        </button>
+                        <button onclick="toggleComments(this)" class="flex items-center gap-2 hover:text-primary transition">
+                            <i class="fa-regular fa-message"></i> 
+                            <span>${post.comments ? post.comments.length : 0} bình luận</span>
+                        </button>
+                        <button onclick="sharePost(${post.id})" class="flex items-center gap-2 hover:text-primary transition">
+                            <i class="fa-solid fa-share"></i> Chia sẻ
+                        </button>
+                    </div>
+                    ${commentsHTML}
+                    <div class="mt-4 pt-4 border-t border-gray-100 flex gap-3">
+                        <img src="https://placehold.co/32x32/4F46E5/FFFFFF?text=PH" class="w-8 h-8 rounded-full">
+                        <input type="text" placeholder="Viết bình luận..." 
+                               class="flex-1 bg-gray-50 border border-gray-200 rounded-3xl px-5 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                               onkeypress="if(event.key === 'Enter') addComment(this, ${post.id})">
+                    </div>
+                </div>`;
+                feed.innerHTML += postHTML;
+            });
+        }
+
+        function likePost(btn) {
+            const countEl = btn.querySelector('.like-count');
+            let count = parseInt(countEl.textContent);
+            countEl.textContent = count + 1;
+            btn.classList.add('text-primary');
+            setTimeout(() => btn.classList.remove('text-primary'), 800);
+        }
+
+        function toggleComments(btn) {
+            const postCard = btn.closest('.post-card');
+            const commentThread = postCard.querySelector('.comment-thread');
+            if (commentThread) {
+                commentThread.style.display = commentThread.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        function addComment(input, postId) {
+            if (!input.value.trim()) return;
+            
+            const post = communityPosts.find(p => p.id === postId);
+            if (post) {
+                if (!post.comments) post.comments = [];
+                post.comments.unshift({
+                    author: "Mẹ Phạm Công Dương",
+                    content: input.value,
+                    time: "Vừa xong"
+                });
+                renderCommunityFeed(currentFilter);
+            }
+            input.value = '';
+        }
+
+        function sharePost(id) {
+            alert("Đã chia sẻ bài viết! (Mô phỏng)");
+        }
+
+        function simulateImageUpload() {
+            const preview = document.getElementById('post-image-preview');
+            preview.innerHTML = `
+                <div class="flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-image text-3xl text-gray-400"></i>
+                    <span>Đã chọn ảnh mẫu (mô phỏng)</span>
+                </div>
+            `;
+            preview.classList.remove('hidden');
+            setTimeout(() => {
+                alert("Ảnh đã được chọn! Khi đăng sẽ hiển thị.");
+            }, 300);
+        }
+
+        function postCommunity() {
+            const textarea = document.getElementById('community-post-text');
+            const content = textarea.value.trim();
+            if(!content) return alert("Vui lòng nhập nội dung bài viết!");
+            
+            const newPost = {
+                id: Date.now(),
+                author: "Mẹ Phạm Công Dương",
+                role: "parent",
+                avatar: "https://placehold.co/48x48/4F46E5/FFFFFF?text=PH",
+                time: "Vừa xong",
+                content: content,
+                likes: 0,
+                comments: [],
+                image: null,
+                tags: ["chia sẻ"]
+            };
+            communityPosts.unshift(newPost);
+            renderCommunityFeed(currentFilter);
+            textarea.value = '';
+            document.getElementById('post-image-preview').classList.add('hidden');
+            alert("Bài viết đã được đăng thành công! Cảm ơn mẹ đã chia sẻ.");
+        }
+
+        function filterCommunityCategory(category) {
+            document.querySelectorAll('.comm-tab').forEach(tab => {
+                tab.classList.remove('border-b-2', 'border-primary', 'text-primary');
+                if (tab.id === `comm-tab-${category}` || (category === 'all' && tab.id === 'comm-tab-all')) {
+                    tab.classList.add('border-b-2', 'border-primary', 'text-primary');
+                }
+            });
+            renderCommunityFeed(category);
+        }
+
+        // Tab Switching
+        function switchTab(tabId) {
+            document.querySelectorAll('[id^="view-"]').forEach(view => view.classList.add('hidden'));
+            const activeView = document.getElementById(`view-${tabId}`);
+            if(activeView) activeView.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
+                btn.classList.remove('bg-primary', 'text-white');
+                if (btn.id === `nav-${tabId}`) btn.classList.add('bg-primary', 'text-white');
+            });
+
+            document.getElementById('page-title').textContent = {
+                dashboard: "Tổng quan học tập",
+                assignments: "Bài Tập & Kết Quả",
+                notifications: "Hộp Thư",
+                news: "Bảng Tin Trường",
+                community: "Cộng Đồng Phụ Huynh",
+                expert: "Hỗ Trợ Chuyên Gia"
+            }[tabId] || "E-Elite";
+
+            if(tabId === 'dashboard') initChart();
+            if(tabId === 'assignments') renderAssignmentsTable();
+            if(tabId === 'community') renderCommunityFeed();
+        }
+
+        function filterNotifications(type, el) {
+            document.querySelectorAll('.notif-btn').forEach(b => b.classList.remove('bg-indigo-50','text-primary'));
+            el.classList.add('bg-indigo-50','text-primary');
+            document.querySelectorAll('.notif-item').forEach(item => {
+                item.style.display = (type === 'all' || item.dataset.type === type) ? 'block' : 'none';
+            });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('mobile-menu-overlay').classList.toggle('hidden');
+        }
+
+        // Chart
+        let progressChartInstance = null;
+        function initChart() {
+            const ctx = document.getElementById('progressChart');
+            if(progressChartInstance) progressChartInstance.destroy();
+            
+            progressChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4', 'Tuần 5'],
+                    datasets: [{
+                        label: 'Tiếng Anh',
+                        data: [7.8, 8.4, 9.1, 9.3, 9.6],
+                        borderColor: '#4F46E5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Init
+        window.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            renderAssignmentsTable();
+            renderRecentActivities();
+            renderCommunityFeed();
+            switchTab('dashboard');
+        });
+    </script>
+</body>
+</html>
